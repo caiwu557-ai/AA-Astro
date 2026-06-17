@@ -1,0 +1,21 @@
+slug,name,smiles
+glycine,Glycine,NCC(=O)O
+alanine,L-Alanine,C[C@H](N)C(=O)O
+valine,L-Valine,CC(C)[C@H](N)C(=O)O
+leucine,L-Leucine,CC(C)C[C@H](N)C(=O)O
+isoleucine,L-Isoleucine,CC[C@H](C)[C@H](N)C(=O)O
+proline,L-Proline,O=C(O)[C@H]1CCCN1
+methionine,L-Methionine,CSCC[C@H](N)C(=O)O
+phenylalanine,L-Phenylalanine,N[C@@H](Cc1ccccc1)C(=O)O
+tyrosine,L-Tyrosine,N[C@@H](Cc1ccc(O)cc1)C(=O)O
+tryptophan,L-Tryptophan,N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O
+serine,L-Serine,N[C@@H](CO)C(=O)O
+threonine,L-Threonine,C[C@H](O)[C@H](N)C(=O)O
+cysteine,L-Cysteine,N[C@@H](CS)C(=O)O
+asparagine,L-Asparagine,N[C@@H](CC(=O)N)C(=O)O
+glutamine,L-Glutamine,N[C@@H](CCC(=O)N)C(=O)O
+aspartic-acid,L-Aspartic acid,N[C@@H](CC(=O)O)C(=O)O
+glutamic-acid,L-Glutamic acid,N[C@@H](CCC(=O)O)C(=O)O
+lysine,L-Lysine,NCCCC[C@H](N)C(=O)O
+arginine,L-Arginine,N=C(N)NCCC[C@H](N)C(=O)O
+histidine,L-Histidine,N[C@@H](Cc1cnc[nH]1)C(=O)O

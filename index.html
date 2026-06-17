@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AA Academic · Amino Acid Academy V5</title>
+  <style>
+    :root {
+      --paper: #f3ead9;
+      --white: #fffaf0;
+      --ink: #101010;
+      --muted: #6d675c;
+      --red: #e33424;
+      --blue: #1455d9;
+      --yellow: #f4c527;
+      --green: #1f8a5b;
+      --soft-red: #ffd6cd;
+      --soft-green: #d7f0da;
+      --soft-blue: #d9e6ff;
+      --line: 5px;
+      --shadow: rgba(16, 16, 16, 0.22);
+      --panel: rgba(255, 250, 240, 0.97);
+      --motion: 300ms;
+      --left-width: 330px;
+      --right-width: 360px;
+    }
+
+    [data-theme="dark"] {
+      --paper: #151515;
+      --white: #222222;
+      --ink: #fff3df;
+      --muted: #c3b8a7;
+      --panel: rgba(34, 34, 34, 0.97);
+      --shadow: rgba(0, 0, 0, 0.48);
+      --soft-red: #43231f;
+      --soft-green: #1e3829;
+      --soft-blue: #1b2948;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, transparent 0 22%, rgba(16,16,16,.08) 22% 22.28%, transparent 22.28% 100%),
+        linear-gradient(180deg, transparent 0 33%, rgba(16,16,16,.06) 33% 33.3%, transparent 33.3% 100%),
+        var(--paper);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 25% 20%, rgba(16,16,16,.08) 0 1px, transparent 1px),
+        radial-gradient(circle at 80% 60%, rgba(16,16,16,.05) 0 1px, transparent 1px);
+      background-size: 18px 18px, 27px 27px;
+      mix-blend-mode: multiply;
+      opacity: .45;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .app { position: relative; z-index: 1; width: min(100%, 1640px); margin: 0 auto; padding: 14px; }
+
+    .entry-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(16,16,16,.55);
+      backdrop-filter: blur(10px);
+    }
+    .entry-modal.hidden { display: none; }
+    .entry-card {
+      width: min(720px, 100%);
+      border: var(--line) solid var(--ink);
+      background: var(--panel);
+      box-shadow: 18px 18px 0 var(--shadow);
+      padding: 24px;
+    }
+    .entry-card h1 { margin: 0; font-size: clamp(38px, 8vw, 72px); line-height: .85; letter-spacing: -0.085em; text-transform: uppercase; }
+    .entry-card p { margin: 16px 0 22px; color: var(--muted); font-weight: 760; line-height: 1.75; }
+    .entry-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .entry-actions .choice { min-height: 126px; text-align: left; padding: 18px; }
+    .choice strong { display: block; font-size: 28px; line-height: 1; letter-spacing: -0.04em; }
+    .choice span { display: block; margin-top: 12px; color: var(--muted); line-height: 1.6; font-weight: 820; }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--line);
+      align-items: stretch;
+      background: var(--ink);
+      border: var(--line) solid var(--ink);
+      box-shadow: 14px 14px 0 var(--shadow);
+      margin-bottom: var(--line);
+    }
+    .top-cell { background: var(--panel); padding: 12px 14px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-line { justify-content: space-between; }
+    .brand-mark {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      background: var(--red); color: #fffaf0; border: 4px solid var(--ink);
+      font-weight: 1000; font-size: 20px; letter-spacing: -0.09em; transform: rotate(-2deg);
+      flex: 0 0 auto;
+    }
+    .brand-text { min-width: 0; }
+    .brand-text b { display: block; font-size: 22px; line-height: .98; letter-spacing: -0.055em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-text span { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; font-weight: 850; margin-top: 4px; }
+    .stat-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .mini-stat { border: 3px solid var(--ink); background: var(--white); padding: 6px 8px; min-width: 78px; }
+    .mini-stat b { display: block; font-size: 19px; line-height: 1; letter-spacing: -0.04em; }
+    .mini-stat span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 950; text-transform: uppercase; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: var(--left-width) minmax(0, 1fr) var(--right-width);
+      gap: var(--line);
+      background: var(--ink);
+      border: var(--line) solid var(--ink);
+      min-height: calc(100vh - 114px);
+      box-shadow: 14px 14px 0 var(--shadow);
+      transition: grid-template-columns var(--motion) ease;
+    }
+    body.drawer-left-closed .workspace { grid-template-columns: 0 minmax(0, 1fr) var(--right-width); }
+    body.drawer-right-closed .workspace { grid-template-columns: var(--left-width) minmax(0, 1fr) 0; }
+    body.drawer-left-closed.drawer-right-closed .workspace { grid-template-columns: 0 minmax(0, 1fr) 0; }
+    .drawer { min-width: 0; overflow: hidden; background: var(--ink); display: grid; }
+    body.drawer-left-closed .left-drawer, body.drawer-right-closed .right-drawer { visibility: hidden; }
+    .panel-stack { display: grid; gap: var(--line); align-content: start; background: var(--ink); min-width: 0; }
+    .panel { background: var(--panel); padding: 16px; min-width: 0; }
+    .center { background: var(--panel); min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--line); }
+
+    .focus-hero {
+      background: var(--panel);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px;
+      border-bottom: var(--line) solid var(--ink);
+      min-height: 146px;
+    }
+    .hero-copy { padding: 18px 20px; }
+    .hero-copy h2 { margin: 0; font-size: clamp(34px, 5.3vw, 76px); line-height: .82; letter-spacing: -0.09em; text-transform: uppercase; }
+    .hero-copy p { margin: 14px 0 0; color: var(--muted); font-weight: 760; line-height: 1.7; max-width: 760px; }
+    .hero-art { display: grid; grid-template-columns: 1fr .8fr; grid-template-rows: 1fr 1fr; gap: var(--line); background: var(--ink); }
+    .tile { background: var(--white); min-height: 60px; position: relative; overflow: hidden; }
+    .tile.red { background: var(--red); } .tile.blue { background: var(--blue); } .tile.yellow { background: var(--yellow); } .tile.paper { background: var(--paper); }
+
+    .practice-panel { padding: 20px; display: grid; grid-template-rows: auto auto minmax(260px, 1fr) auto; gap: 14px; align-content: start; }
+    .q-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .prompt {
+      position: relative; overflow: hidden; min-height: 132px;
+      border: var(--line) solid var(--ink); background: var(--white); padding: 20px;
+      display: grid; align-content: center; gap: 8px;
+    }
+    .prompt::after { content: ""; position: absolute; right: 0; top: 0; width: 78px; height: 78px; background: var(--blue); border-left: var(--line) solid var(--ink); border-bottom: var(--line) solid var(--ink); }
+    .prompt small { position: relative; z-index: 1; color: var(--muted); font-size: 12px; font-weight: 950; letter-spacing: .12em; text-transform: uppercase; }
+    .prompt h3 { position: relative; z-index: 1; margin: 0; max-width: calc(100% - 92px); font-size: clamp(30px, 4.5vw, 58px); line-height: 1.02; letter-spacing: -0.045em; overflow-wrap: anywhere; }
+    .answer-area { display: grid; align-content: start; gap: 12px; }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; }
+    .answer-btn { min-height: 112px; padding: 16px; text-align: left; display: grid; align-content: center; gap: 10px; font-weight: 950; position: relative; overflow: hidden; }
+    .answer-btn b { position: relative; z-index: 1; font-size: clamp(21px, 2.2vw, 32px); line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+    .answer-btn small { position: relative; z-index: 1; display: none; color: var(--muted); font-weight: 850; line-height: 1.55; }
+    .answer-btn.revealed small { display: block; }
+    .answer-btn.correct { background: var(--soft-green); animation: pop 480ms cubic-bezier(.2,.8,.2,1); }
+    .answer-btn.wrong { background: var(--soft-red); animation: shake 340ms ease-in-out; }
+    .answer-btn.disabled { pointer-events: none; opacity: .78; }
+    .type-mode { display: grid; gap: 12px; align-content: start; }
+    .type-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    .feedback { min-height: 70px; border: var(--line) solid var(--ink); background: var(--white); padding: 14px; line-height: 1.7; font-weight: 850; }
+    .feedback.ok { background: var(--soft-green); } .feedback.bad { background: var(--soft-red); }
+    .match-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .match-card { min-height: 84px; padding: 12px; display: grid; place-items: center; text-align: center; font-weight: 950; line-height: 1.25; user-select: none; overflow-wrap: anywhere; }
+    .match-card.selected { background: var(--yellow); transform: translate(-2px, -2px) rotate(-1deg); }
+    .match-card.solved { background: var(--soft-green); opacity: .68; pointer-events: none; }
+
+    .action-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+    .progress { height: 26px; border: 4px solid var(--ink); background: var(--white); overflow: hidden; }
+    .progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--red), var(--yellow), var(--blue)); transition: width 420ms cubic-bezier(.2,.8,.2,1); }
+
+    .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; color: var(--muted); font-size: 12px; font-weight: 950; letter-spacing: .12em; text-transform: uppercase; }
+    .bank-drawer { padding: 0; overflow: hidden; }
+    .bank-drawer > summary {
+      list-style: none; cursor: pointer; min-height: 54px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      color: var(--muted); font-size: 12px; font-weight: 950; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .bank-drawer > summary::-webkit-details-marker { display: none; }
+    .bank-drawer > summary::after { content: ">"; color: var(--ink); font-size: 18px; line-height: 1; transition: transform var(--motion) ease; }
+    .bank-drawer[open] > summary::after { transform: rotate(90deg); }
+    .bank-drawer-body { padding: 0 16px 16px; display: grid; gap: 12px; }
+    .bank-drawer-body .panel-title { margin-bottom: 0; }
+    .mode-grid { display: grid; gap: 8px; }
+    .mode-btn { min-height: 52px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-weight: 950; }
+    .mode-btn span:last-child { color: var(--muted); font-size: 12px; font-weight: 850; }
+    .mode-btn.active { background: var(--blue); color: #fffaf0; } .mode-btn.active span:last-child { color: #fffaf0; }
+
+    .search-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .bank-list { overflow: auto; display: grid; gap: 8px; padding-right: 4px; max-height: min(52vh, 620px); align-content: start; }
+    .bank-card { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px; }
+    .letter { width: 42px; height: 42px; display: grid; place-items: center; border: 4px solid var(--ink); background: var(--yellow); font-size: 25px; font-weight: 1000; letter-spacing: -0.1em; }
+    .bank-card strong { display: block; font-size: 15px; line-height: 1.18; overflow-wrap: anywhere; }
+    .bank-card small { display: block; margin-top: 3px; color: var(--muted); font-weight: 840; line-height: 1.35; }
+    .bank-tags { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+
+    .profile-panel { overflow: visible; }
+    .flash-card { width: 100%; min-height: 340px; position: relative; perspective: 1200px; transition: height 360ms cubic-bezier(.2,.8,.2,1), min-height 360ms cubic-bezier(.2,.8,.2,1); }
+    .flash-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 680ms cubic-bezier(.2,.8,.2,1); }
+    .flash-card.flipped .flash-inner { transform: rotateY(180deg); }
+    .face {
+      position: absolute; top: 0; left: 0; width: 100%; min-height: 100%;
+      backface-visibility: hidden; border: var(--line) solid var(--ink); background: var(--white); box-shadow: 10px 10px 0 var(--shadow);
+      display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 16px; padding: 18px; overflow: auto;
+    }
+    .face::after { content: ""; position: absolute; right: 0; top: 0; width: 66px; height: 66px; background: var(--red); border-left: var(--line) solid var(--ink); border-bottom: var(--line) solid var(--ink); }
+    .face.back { transform: rotateY(180deg); background: #fff4c4; }
+    [data-theme="dark"] .face.back { background: #25210f; }
+    .face-head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-right: 74px; min-height: 58px; font-weight: 950; }
+    .face-head small { color: var(--muted); line-height: 1.35; text-align: right; max-width: 142px; }
+    .big-letter { position: relative; z-index: 1; align-self: center; text-align: center; font-size: clamp(82px, 12vw, 148px); line-height: .82; font-weight: 1000; letter-spacing: -0.08em; }
+    .name-line { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-top: 5px solid var(--ink); padding-top: 12px; }
+    .name-line strong { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.05; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+    .name-line span { color: var(--muted); font-weight: 950; text-align: right; line-height: 1.35; }
+    .details { position: relative; z-index: 1; display: grid; gap: 12px; align-content: start; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .detail { min-height: 94px; border: 4px solid var(--ink); background: var(--white); padding: 12px; overflow: hidden; }
+    .detail span { display: block; color: var(--muted); font-size: 10px; font-weight: 950; letter-spacing: .08em; text-transform: uppercase; }
+    .detail b { display: block; margin-top: 7px; font-size: clamp(18px, 1.8vw, 26px); line-height: 1.14; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+    .structure-box { min-height: 176px; border: 4px solid var(--ink); background: var(--white); padding: 10px; display: grid; place-items: center; overflow: hidden; }
+    .structure-img { display: block; width: 100%; height: 154px; object-fit: contain; background: #fffaf0; }
+    .essential-pill { display: inline-flex; width: fit-content; margin-top: 8px; border: 3px solid var(--ink); background: var(--paper); padding: 3px 7px; font-style: normal; font-size: 11px; font-weight: 950; line-height: 1.2; letter-spacing: .04em; }
+    .essential-pill.essential { background: var(--soft-green); }
+
+    .setting-grid { display: grid; gap: 10px; }
+    .setting { display: grid; grid-template-columns: 104px minmax(0,1fr); gap: 10px; align-items: center; }
+    .setting label { color: var(--muted); font-size: 12px; font-weight: 950; letter-spacing: .08em; text-transform: uppercase; }
+    .practice-note { margin: 0; color: var(--muted); line-height: 1.75; font-weight: 760; }
+    .wrong-list { display: grid; gap: 8px; max-height: 260px; overflow: auto; padding-right: 4px; }
+    .wrong-item { border: 4px solid var(--ink); background: var(--white); padding: 9px 10px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; font-weight: 860; }
+    .wrong-item small { color: var(--muted); font-weight: 820; }
+
+    .btn, .mode-btn, .answer-btn, .match-card, .bank-card {
+      border: var(--line) solid var(--ink); background: var(--white); cursor: pointer;
+      transition: transform var(--motion) cubic-bezier(.2,.8,.2,1), box-shadow var(--motion) cubic-bezier(.2,.8,.2,1), background var(--motion), opacity var(--motion);
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+    .btn:hover, .mode-btn:hover, .answer-btn:hover, .match-card:hover, .bank-card:hover { transform: translate(-2px,-2px); box-shadow: 10px 10px 0 var(--shadow); }
+    .btn:active, .mode-btn:active, .answer-btn:active, .match-card:active, .bank-card:active { transform: translate(1px,1px); box-shadow: 3px 3px 0 var(--shadow); }
+    .btn { min-height: 42px; padding: 8px 12px; font-weight: 950; }
+    .btn.primary { background: var(--red); color: #fffaf0; } .btn.blue { background: var(--blue); color: #fffaf0; } .btn.yellow { background: var(--yellow); color: #111; }
+    .btn.small { min-height: 34px; padding: 5px 9px; font-size: 12px; box-shadow: 4px 4px 0 var(--shadow); }
+    input, select { min-height: 42px; width: 100%; border: 4px solid var(--ink); background: var(--white); color: var(--ink); padding: 8px 10px; font-weight: 820; outline: none; box-shadow: inset 3px 3px 0 rgba(16,16,16,.08); }
+    input:focus, select:focus, button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+    .tag { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; border: 3px solid var(--ink); background: var(--paper); padding: 4px 7px; font-size: 11px; font-weight: 950; line-height: 1.2; }
+    .tag.nonpolar { background: #f5d65e; } .tag.polar { background: #d7f0da; } .tag.acidic { background: #ffd6cd; } .tag.basic { background: #d9e6ff; } .tag.aromatic { background: #e4d8ff; } .tag.sulfur { background: #fff0a8; } .tag.essential { background: var(--soft-green); }
+
+    .mobile-tabs, .mobile-sheet, .mobile-drawer-head { display: none !important; }
+    .phone-dock { display: none; }
+    .drawer-scrim { display: none; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(120px); z-index: 120; max-width: min(90vw, 560px); border: var(--line) solid var(--ink); background: var(--white); padding: 14px 18px; box-shadow: 12px 12px 0 var(--shadow); font-weight: 950; transition: transform 360ms cubic-bezier(.2,.8,.2,1); }
+    .toast.show { transform: translateX(-50%) translateY(0); } .toast.ok { background: var(--soft-green); } .toast.bad { background: var(--soft-red); }
+    .floating-score { position: absolute; z-index: 8; pointer-events: none; right: 28px; top: 22px; border: var(--line) solid var(--ink); background: var(--yellow); padding: 9px 12px; font-weight: 1000; box-shadow: 8px 8px 0 var(--shadow); animation: fly 720ms cubic-bezier(.2,.8,.2,1) forwards; }
+
+    @keyframes pop { 0% { transform: scale(.96); } 55% { transform: scale(1.035); } 100% { transform: scale(1); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 55% { transform: translateX(5px); } 80% { transform: translateX(-3px); } }
+    @keyframes fly { 0% { transform: translateY(16px); opacity: 0; } 24% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-42px); opacity: 0; } }
+
+    body[data-layout="desktop"] { height: 100dvh; overflow: hidden; }
+    body[data-layout="desktop"] .app {
+      height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden;
+    }
+    body[data-layout="desktop"] .workspace { min-height: 0; height: 100%; overflow: hidden; }
+    body[data-layout="desktop"] .drawer { min-height: 0; overflow: hidden; }
+    body[data-layout="desktop"] .panel-stack { height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; align-content: start; }
+    body[data-layout="desktop"] .right-drawer { background: var(--panel); }
+    body[data-layout="desktop"] .right-drawer .panel-stack { gap: 0; background: var(--panel); }
+    body[data-layout="desktop"] .right-drawer .bank-drawer { border-bottom: var(--line) solid var(--ink); }
+    body[data-layout="desktop"] .center { min-height: 0; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+    body[data-layout="desktop"] .focus-hero { display: none; }
+    body[data-layout="desktop"] .practice-panel {
+      min-height: 0; overflow: hidden; padding: 16px; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px;
+    }
+    body[data-layout="desktop"] .prompt { min-height: 112px; }
+    body[data-layout="desktop"] .prompt h3 { font-size: clamp(30px, 3.4vw, 46px); }
+    body[data-layout="desktop"] .answer-area { min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 10px 8px 2px; align-content: start; }
+    body[data-layout="desktop"] .answer-btn { min-height: 96px; }
+    body[data-layout="desktop"] .flash-card { min-height: 340px; max-height: 520px; }
+
+    body[data-layout="phone"] { overflow: hidden; }
+    body[data-layout="phone"] .app {
+      width: 100%; max-width: none; height: 100dvh; padding: 8px 8px 76px;
+      display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden;
+      z-index: auto;
+    }
+    body[data-layout="phone"] .topbar {
+      grid-template-columns: 1fr; min-height: 66px; margin-bottom: 6px;
+      box-shadow: 7px 7px 0 var(--shadow); border-width: 4px;
+    }
+    body[data-layout="phone"] .drawer-toggle-cell { display: none; }
+    body[data-layout="phone"] .brand-line { min-height: 64px; padding: 8px 10px; align-items: center; flex-wrap: wrap; }
+    body[data-layout="phone"] .brand-mark { width: 42px; height: 42px; font-size: 18px; }
+    body[data-layout="phone"] .brand-text b { font-size: 18px; }
+    body[data-layout="phone"] .brand-text span { font-size: 11px; }
+    body[data-layout="phone"] .stat-strip { width: 100%; gap: 6px; justify-content: flex-start; }
+    body[data-layout="phone"] .mini-stat { min-width: 54px; padding: 5px 6px; border-width: 3px; flex: 1 1 0; }
+    body[data-layout="phone"] .mini-stat b { font-size: 16px; }
+    body[data-layout="phone"] .mini-stat span { font-size: 9px; }
+
+    body[data-layout="phone"] .workspace {
+      display: block; height: auto; min-height: 0; overflow: hidden;
+      border-width: 4px; box-shadow: 7px 7px 0 var(--shadow); background: var(--panel);
+    }
+    body[data-layout="phone"] .center { height: 100%; min-height: 0; display: block; overflow: hidden; background: var(--panel); }
+    body[data-layout="phone"] .focus-hero { display: none; }
+    body[data-layout="phone"] .practice-panel {
+      height: 100%; min-height: 0; padding: 12px; display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: 10px; overflow: auto; align-content: stretch;
+    }
+    body[data-layout="phone"] .q-meta { gap: 6px; }
+    body[data-layout="phone"] .prompt { min-height: 106px; padding: 14px; }
+    body[data-layout="phone"] .prompt::after { width: 60px; height: 60px; }
+    body[data-layout="phone"] .prompt small { font-size: 11px; }
+    body[data-layout="phone"] .prompt h3 { max-width: 100%; padding-right: 58px; font-size: clamp(26px, 8vw, 40px); line-height: 1.05; }
+    body[data-layout="phone"] .answer-area { min-height: 0; overflow: auto; align-content: start; padding-right: 2px; }
+    body[data-layout="phone"] .answers { grid-template-columns: 1fr; gap: 9px; }
+    body[data-layout="phone"] .answer-btn { min-height: 76px; padding: 12px; }
+    body[data-layout="phone"] .answer-btn b { font-size: clamp(19px, 5.6vw, 26px); }
+    body[data-layout="phone"] .match-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    body[data-layout="phone"] .match-card { min-height: 66px; font-size: 14px; }
+    body[data-layout="phone"] .type-row { grid-template-columns: 1fr; }
+    body[data-layout="phone"] .action-row { grid-template-columns: 1fr; gap: 10px; }
+    body[data-layout="phone"] .progress { height: 20px; }
+    body[data-layout="phone"] .controls { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    body[data-layout="phone"] .controls .btn { width: 100%; min-height: 40px; padding: 7px 8px; }
+    body[data-layout="phone"] .controls #resetBtn { grid-column: span 2; }
+
+    body[data-layout="phone"] .drawer {
+      display: grid !important; position: fixed; top: 0; bottom: 0; width: 100dvw; max-width: none; height: 100dvh;
+      z-index: 96; border: 0; background: var(--ink); box-shadow: none;
+      grid-template-rows: auto minmax(0, 1fr); visibility: visible !important;
+      transition: transform 320ms cubic-bezier(.2,.8,.2,1); overflow: hidden;
+    }
+    body[data-layout="phone"] .left-drawer { left: 0; right: auto; transform: translateX(-104%); }
+    body[data-layout="phone"] .right-drawer { right: 0; left: auto; transform: translateX(104%); }
+    body[data-layout="phone"].phone-left-open .left-drawer { transform: translateX(0); }
+    body[data-layout="phone"].phone-right-open .right-drawer { transform: translateX(0); }
+    body[data-layout="phone"] .mobile-drawer-head {
+      display: flex !important; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 62px; padding: 10px 12px; background: var(--panel); border-bottom: var(--line) solid var(--ink); font-weight: 1000;
+    }
+    body[data-layout="phone"] .mobile-drawer-head strong { font-size: 24px; line-height: 1; letter-spacing: -0.04em; }
+    body[data-layout="phone"] .panel-stack {
+      height: 100%; min-height: 0; overflow: auto; background: var(--ink); display: grid;
+      grid-auto-rows: max-content; gap: var(--line); align-content: start;
+    }
+    body[data-layout="phone"] .panel-stack > .panel + .panel { border-top: 0; }
+    body[data-layout="phone"] .panel { padding: 14px; background: var(--panel); }
+    body[data-layout="phone"] .mode-btn { min-height: 58px; }
+    body[data-layout="phone"] .setting { grid-template-columns: 1fr; align-items: start; }
+    body[data-layout="phone"] .setting label { font-size: 11px; }
+    body[data-layout="phone"] .bank-list { max-height: none; overflow: visible; }
+    body[data-layout="phone"] .bank-card { grid-template-columns: 44px minmax(0,1fr); }
+    body[data-layout="phone"] .bank-tags { grid-column: 1 / -1; flex-direction: row; align-items: flex-start; flex-wrap: wrap; }
+    body[data-layout="phone"] .profile-panel .panel-title { margin-bottom: 8px; }
+    body[data-layout="phone"] .flash-card { min-height: 332px; }
+    body[data-layout="phone"] .detail-grid { grid-template-columns: 1fr; gap: 10px; }
+    body[data-layout="phone"] .detail { min-height: 72px; }
+    body[data-layout="phone"] .structure-box { min-height: 156px; }
+    body[data-layout="phone"] .structure-img { height: 132px; }
+    body[data-layout="phone"] .face { padding: 14px; }
+    body[data-layout="phone"] .big-letter { font-size: clamp(88px, 26vw, 132px); }
+    body[data-layout="phone"] .wrong-list { max-height: none; overflow: visible; }
+
+    body[data-layout="phone"].phone-drawer-open .drawer-scrim {
+      display: block; position: fixed; inset: 0; z-index: 86; background: rgba(16,16,16,.32);
+    }
+    body[data-layout="phone"] .phone-dock {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 72;
+      border: var(--line) solid var(--ink); background: var(--ink); box-shadow: 7px 7px 0 var(--shadow);
+    }
+    body[data-layout="phone"] .phone-dock button {
+      min-height: 52px; border: 0; background: var(--white); font-weight: 1000; letter-spacing: .02em;
+    }
+    body[data-layout="phone"].phone-left-open .phone-dock button[data-phone-open="left"],
+    body[data-layout="phone"].phone-right-open .phone-dock button[data-phone-open="right"] { background: var(--yellow); }
+    body[data-layout="phone"] .toast { bottom: 78px; }
+
+
+    @media (max-width: 1180px) {
+      body[data-layout="desktop"] .workspace { grid-template-columns: 300px minmax(0,1fr); }
+      body[data-layout="desktop"] .right-drawer { display: none; }
+      body[data-layout="desktop"] .focus-hero { grid-template-columns: 1fr; }
+      body[data-layout="desktop"] .hero-art { display: none; }
+    }
+    @media (max-width: 720px) {
+      :root { --line: 4px; }
+      .entry-actions { grid-template-columns: 1fr; }
+      .top-cell { padding: 10px; }
+      .stat-strip { justify-content: flex-start; }
+      .detail-grid { grid-template-columns: 1fr; }
+      body[data-layout="phone"] .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body data-theme="light" data-layout="desktop">
+  <div class="entry-modal" id="entryModal" aria-modal="true" role="dialog" aria-labelledby="entryTitle">
+    <div class="entry-card">
+      <h1 id="entryTitle">Choose your study mode.</h1>
+      <p>先选设备模式，再进入练习。电脑模式使用左右抽屉；手机模式使用独立主界面，并通过左右全屏面板进入 Setting 与 Bank。</p>
+      <div class="entry-actions">
+        <button class="btn choice blue" data-pick-layout="desktop"><strong>电脑模式</strong><span>左侧 Setting，右侧 Bank，适合横屏电脑集中训练。</span></button>
+        <button class="btn choice yellow" data-pick-layout="phone"><strong>手机模式</strong><span>打开即练，左右滑入全屏面板，不照搬电脑布局。</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="top-cell drawer-toggle-cell">
+        <button class="btn small yellow" id="leftDrawerToggle" aria-pressed="false">Setting</button>
+      </div>
+      <div class="top-cell brand-line">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <div class="brand-mark">AA</div>
+          <div class="brand-text">
+            <b>Amino Acid Academy</b>
+            <span>英文名 · 中文名 · 缩写 · 分类 · 结构式</span>
+          </div>
+        </div>
+        <div class="stat-strip" aria-label="学习统计">
+          <div class="mini-stat"><b id="doneStat">0</b><span>Done</span></div>
+          <div class="mini-stat"><b id="accStat">0%</b><span>Accuracy</span></div>
+          <div class="mini-stat"><b id="streakStat">0</b><span>Streak</span></div>
+        </div>
+      </div>
+      <div class="top-cell drawer-toggle-cell" style="justify-content:flex-end;">
+        <button class="btn small blue" id="rightDrawerToggle" aria-pressed="false">Bank</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="drawer left-drawer" id="leftDrawer" aria-label="Setting 抽屉">
+        <div class="mobile-drawer-head">
+          <strong>Setting</strong>
+          <button class="btn small" data-phone-close>返回</button>
+        </div>
+        <div class="panel-stack" id="leftHome">
+          <section class="panel mode-panel" id="modePanel">
+            <div class="panel-title"><span>Mode Select</span><button class="btn small yellow" id="shuffleMode">随机</button></div>
+            <div class="mode-grid" id="modeGrid"></div>
+          </section>
+          <section class="panel settings-panel" id="settingsPanel">
+            <div class="panel-title"><span>Settings</span><button class="btn small" id="saveSettingsBtn">保存</button></div>
+            <div class="setting-grid">
+              <div class="setting"><label for="questionLimit">题量</label><select id="questionLimit"><option value="10">10 题</option><option value="20" selected>20 题</option><option value="40">40 题</option><option value="999">无限练习</option></select></div>
+              <div class="setting"><label for="autoNext">自动下一题</label><select id="autoNext"><option value="off">关闭</option><option value="on" selected>开启</option></select></div>
+              <div class="setting"><label for="showStructure">结构式</label><select id="showStructure"><option value="on" selected>显示本地 SVG</option><option value="off">隐藏</option></select></div>
+              <div class="setting"><label for="themeSelect">主题</label><select id="themeSelect"><option value="light" selected>浅色蒙德里安</option><option value="dark">深色蒙德里安</option></select></div>
+              <div class="setting"><label for="layoutMode">显示模式</label><select id="layoutMode"><option value="desktop" selected>电脑模式</option><option value="phone">手机模式</option></select></div>
+              <div class="setting"><label for="focusBank">答题遮挡</label><select id="focusBank"><option value="on" selected>答题时弱化词库</option><option value="off">不弱化</option></select></div>
+            </div>
+          </section>
+          <section class="panel practice-note-panel">
+            <div class="panel-title"><span>Practice Notes</span></div>
+            <p class="practice-note">先看题目，再做判断；提交后再查看解释、结构式和易混点。主训练区只保留高频答题操作，查阅和调整放在左右侧栏。</p>
+          </section>
+        </div>
+      </aside>
+
+      <main class="center" aria-label="训练主区域">
+        <section class="focus-hero">
+          <div class="hero-copy">
+            <h2>Recall first.</h2>
+            <p>先看题目，再做判断；提交后再显示解释、结构式和易混点。主训练区保持紧凑，左右抽屉只在需要查阅或调整时打开。</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="tile red"></div><div class="tile paper"></div><div class="tile blue"></div><div class="tile yellow"></div></div>
+        </section>
+        <section class="practice-panel" id="practicePanel">
+          <div class="q-meta" id="qMeta"></div>
+          <div class="prompt">
+            <small id="promptSmall">English to Chinese</small>
+            <h3 id="promptText">Alanine 对应哪个中文名？</h3>
+          </div>
+          <div class="answer-area" id="answerArea"></div>
+          <div class="action-row">
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="本轮进度">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="controls">
+              <button class="btn primary" id="nextBtn">下一题</button>
+              <button class="btn blue" id="flipBtn">翻面</button>
+              <button class="btn" id="markBtn">加入错题</button>
+              <button class="btn yellow" id="speakBtn">读英文</button>
+              <button class="btn small" id="resetBtn">重置</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="drawer right-drawer" id="rightDrawer" aria-label="Bank 抽屉">
+        <div class="mobile-drawer-head">
+          <strong>Bank</strong>
+          <button class="btn small" data-phone-close>返回</button>
+        </div>
+        <div class="panel-stack" id="rightHome">
+          <details class="panel bank-drawer profile-panel" id="profilePanel" open>
+            <summary>Card</summary>
+            <div class="bank-drawer-body">
+              <div class="panel-title"><span>AA Profile</span><button class="btn small" id="revealBtn">显示解释</button></div>
+              <div class="flash-card" id="flashCard">
+                <div class="flash-inner">
+                  <div class="face front" id="frontFace">
+                    <div class="face-head"><span id="frontBadge">Question Card</span><small id="frontHint">作答后显示完整信息</small></div>
+                    <div class="big-letter" id="cardLetter">A</div>
+                    <div class="name-line"><strong id="cardMain">Alanine</strong><span id="cardSub">提交后显示解释</span></div>
+                  </div>
+                  <div class="face back" id="backFace">
+                    <div class="face-head"><span>Full Profile</span><small id="backHint">完整卡片</small></div>
+                    <div class="details">
+                      <div class="detail-grid">
+                        <div class="detail"><span>English</span><b id="dEnglish">Alanine</b></div>
+                        <div class="detail"><span>中文</span><b id="dChinese">丙氨酸</b></div>
+                        <div class="detail"><span>3-letter / 1-letter</span><b id="dCode">Ala / A</b></div>
+                        <div class="detail"><span>Class / Need</span><b id="dFamily">非极性脂肪族</b><em class="essential-pill" id="dEssential">非必需 AA</em></div>
+                      </div>
+                      <div class="structure-box" id="structureBox"></div>
+                    </div>
+                    <div class="name-line"><strong id="dMemory">Ala = A</strong><span id="dNote">甲基侧链</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="panel bank-drawer bank-panel" id="bankPanel">
+            <summary>Word Bank <span id="bankCount">20 AA</span></summary>
+            <div class="bank-drawer-body">
+              <div class="search-row">
+                <input id="searchInput" type="search" placeholder="搜索：甘氨酸 / Glycine / Gly / G / 酸性" />
+                <select id="familyFilter">
+                  <option value="all">全部分类</option>
+                  <option value="非极性脂肪族">非极性脂肪族</option>
+                  <option value="芳香族">芳香族</option>
+                  <option value="极性不带电">极性不带电</option>
+                  <option value="酸性">酸性</option>
+                  <option value="碱性">碱性</option>
+                  <option value="含硫">含硫特征</option>
+                </select>
+              </div>
+              <div class="bank-list" id="bankList"></div>
+            </div>
+          </details>
+          <details class="panel bank-drawer wrong-panel" id="wrongPanel">
+            <summary>Wrong Items</summary>
+            <div class="bank-drawer-body">
+              <div class="panel-title"><span>Review</span><button class="btn small yellow" id="clearWrongBtn">清空</button></div>
+              <button class="btn blue" id="wrongModeBtn">错题专练</button>
+              <div class="wrong-list" id="wrongList"></div>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="drawer-scrim" id="drawerScrim" aria-hidden="true"></div>
+  <nav class="phone-dock" aria-label="手机工具栏">
+    <button data-phone-open="left">Setting</button>
+    <button data-phone-open="right">Bank</button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const aminoAcids = [
+      {
+            "en": "Glycine",
+            "cn": "甘氨酸",
+            "three": "Gly",
+            "one": "G",
+            "family": "非极性脂肪族",
+            "primaryClass": "非极性",
+            "group": "nonpolar",
+            "essential": false,
+            "note": "最小侧链，侧链为 H，构象最灵活",
+            "memory": "Gly = G = 甘氨酸",
+            "structure": "glycine.svg",
+            "features": [
+                  "小体积",
+                  "高柔性"
+            ]
+      },
+      {
+            "en": "Alanine",
+            "cn": "丙氨酸",
+            "three": "Ala",
+            "one": "A",
+            "family": "非极性脂肪族",
+            "primaryClass": "非极性",
+            "group": "nonpolar",
+            "essential": false,
+            "note": "甲基侧链，基础非极性代表",
+            "memory": "Ala = A = 丙氨酸",
+            "structure": "alanine.svg",
+            "features": [
+                  "甲基侧链"
+            ]
+      },
+      {
+            "en": "Valine",
+            "cn": "缬氨酸",
+            "three": "Val",
+            "one": "V",
+            "family": "非极性脂肪族",
+            "primaryClass": "非极性",
+            "group": "nonpolar",
+            "essential": true,
+            "note": "支链氨基酸 BCAA",
+            "memory": "Val = V = 缬氨酸",
+            "structure": "valine.svg",
+            "features": [
+                  "支链",
+                  "BCAA"
+            ]
+      },
+      {
+            "en": "Leucine",
+            "cn": "亮氨酸",
+            "three": "Leu",
+            "one": "L",
+            "family": "非极性脂肪族",
+            "primaryClass": "非极性",
+            "group": "nonpolar",
+            "essential": true,
+            "note": "支链氨基酸 BCAA，常和 Isoleucine 混淆",
+            "memory": "Leu = L = 亮氨酸",
+            "structure": "leucine.svg",
+            "features": [
+                  "支链",
+                  "BCAA",
+                  "Leu/Ile 易混"
+            ]
+      },
+      {
+            "en": "Isoleucine",
+            "cn": "异亮氨酸",
+            "three": "Ile",
+            "one": "I",
+            "family": "非极性脂肪族",
+            "primaryClass": "非极性",
+            "group": "nonpolar",
+            "essential": true,
+            "note": "支链氨基酸 BCAA，名称里有 iso",
+            "memory": "Ile = I = 异亮氨酸",
+            "structure": "isoleucine.svg",
+            "features": [
+                  "支链",
+                  "BCAA",
+                  "Leu/Ile 易混"
+            ]
+      },
+      {
+            "en": "Proline",
+            "cn": "脯氨酸",
+            "three": "Pro",
+            "one": "P",
+            "family": "非极性脂肪族",
+            "primaryClass": "非极性",
+            "group": "nonpolar",
+            "essential": false,
+            "note": "环状亚氨基酸，影响二级结构",
+            "memory": "Pro = P = 脯氨酸",
+            "structure": "proline.svg",
+            "features": [
+                  "环状",
+                  "构象限制"
+            ]
+      },
+      {
+            "en": "Methionine",
+            "cn": "蛋氨酸",
+            "three": "Met",
+            "one": "M",
+            "family": "非极性脂肪族",
+            "primaryClass": "非极性",
+            "group": "sulfur",
+            "essential": true,
+            "note": "含硫，翻译起始密码子常对应 Met",
+            "memory": "Met = M = 蛋氨酸",
+            "structure": "methionine.svg",
+            "features": [
+                  "含硫",
+                  "起始氨基酸"
+            ]
+      },
+      {
+            "en": "Phenylalanine",
+            "cn": "苯丙氨酸",
+            "three": "Phe",
+            "one": "F",
+            "family": "芳香族",
+            "primaryClass": "芳香族",
+            "group": "aromatic",
+            "essential": true,
+            "note": "苯环侧链，单字母是 F",
+            "memory": "Phe = F = 苯丙氨酸",
+            "structure": "phenylalanine.svg",
+            "features": [
+                  "苯环",
+                  "F 不是 P"
+            ]
+      },
+      {
+            "en": "Tyrosine",
+            "cn": "酪氨酸",
+            "three": "Tyr",
+            "one": "Y",
+            "family": "芳香族",
+            "primaryClass": "芳香族",
+            "group": "aromatic",
+            "essential": false,
+            "note": "芳香族，带酚羟基，可磷酸化",
+            "memory": "Tyr = Y = 酪氨酸",
+            "structure": "tyrosine.svg",
+            "features": [
+                  "酚羟基",
+                  "可磷酸化"
+            ]
+      },
+      {
+            "en": "Tryptophan",
+            "cn": "色氨酸",
+            "three": "Trp",
+            "one": "W",
+            "family": "芳香族",
+            "primaryClass": "芳香族",
+            "group": "aromatic",
+            "essential": true,
+            "note": "吲哚环，单字母是 W",
+            "memory": "Trp = W = 色氨酸",
+            "structure": "tryptophan.svg",
+            "features": [
+                  "吲哚环",
+                  "W 特殊"
+            ]
+      },
+      {
+            "en": "Serine",
+            "cn": "丝氨酸",
+            "three": "Ser",
+            "one": "S",
+            "family": "极性不带电",
+            "primaryClass": "极性不带电",
+            "group": "polar",
+            "essential": false,
+            "note": "羟基侧链，常见磷酸化位点",
+            "memory": "Ser = S = 丝氨酸",
+            "structure": "serine.svg",
+            "features": [
+                  "羟基",
+                  "可磷酸化"
+            ]
+      },
+      {
+            "en": "Threonine",
+            "cn": "苏氨酸",
+            "three": "Thr",
+            "one": "T",
+            "family": "极性不带电",
+            "primaryClass": "极性不带电",
+            "group": "polar",
+            "essential": true,
+            "note": "羟基侧链，常见磷酸化位点",
+            "memory": "Thr = T = 苏氨酸",
+            "structure": "threonine.svg",
+            "features": [
+                  "羟基",
+                  "可磷酸化"
+            ]
+      },
+      {
+            "en": "Cysteine",
+            "cn": "半胱氨酸",
+            "three": "Cys",
+            "one": "C",
+            "family": "极性不带电",
+            "primaryClass": "极性不带电",
+            "group": "sulfur",
+            "essential": false,
+            "note": "巯基可形成二硫键",
+            "memory": "Cys = C = 半胱氨酸",
+            "structure": "cysteine.svg",
+            "features": [
+                  "含硫",
+                  "二硫键"
+            ]
+      },
+      {
+            "en": "Asparagine",
+            "cn": "天冬酰胺",
+            "three": "Asn",
+            "one": "N",
+            "family": "极性不带电",
+            "primaryClass": "极性不带电",
+            "group": "polar",
+            "essential": false,
+            "note": "Asp 的酰胺形式，容易和 Asp 混淆",
+            "memory": "Asn = N = 天冬酰胺",
+            "structure": "asparagine.svg",
+            "features": [
+                  "酰胺",
+                  "Asp/Asn 易混"
+            ]
+      },
+      {
+            "en": "Glutamine",
+            "cn": "谷氨酰胺",
+            "three": "Gln",
+            "one": "Q",
+            "family": "极性不带电",
+            "primaryClass": "极性不带电",
+            "group": "polar",
+            "essential": false,
+            "note": "Glu 的酰胺形式，氮转运重要分子",
+            "memory": "Gln = Q = 谷氨酰胺",
+            "structure": "glutamine.svg",
+            "features": [
+                  "酰胺",
+                  "Glu/Gln 易混"
+            ]
+      },
+      {
+            "en": "Aspartic acid",
+            "cn": "天冬氨酸",
+            "three": "Asp",
+            "one": "D",
+            "family": "酸性",
+            "primaryClass": "酸性",
+            "group": "acidic",
+            "essential": false,
+            "note": "酸性氨基酸，常写作 aspartate",
+            "memory": "Asp = D = 天冬氨酸",
+            "structure": "aspartic-acid.svg",
+            "features": [
+                  "羧基",
+                  "Asp/Asn 易混"
+            ]
+      },
+      {
+            "en": "Glutamic acid",
+            "cn": "谷氨酸",
+            "three": "Glu",
+            "one": "E",
+            "family": "酸性",
+            "primaryClass": "酸性",
+            "group": "acidic",
+            "essential": false,
+            "note": "酸性氨基酸，常写作 glutamate",
+            "memory": "Glu = E = 谷氨酸",
+            "structure": "glutamic-acid.svg",
+            "features": [
+                  "羧基",
+                  "Glu/Gln 易混"
+            ]
+      },
+      {
+            "en": "Lysine",
+            "cn": "赖氨酸",
+            "three": "Lys",
+            "one": "K",
+            "family": "碱性",
+            "primaryClass": "碱性",
+            "group": "basic",
+            "essential": true,
+            "note": "碱性氨基酸，侧链带正电倾向",
+            "memory": "Lys = K = 赖氨酸",
+            "structure": "lysine.svg",
+            "features": [
+                  "长链氨基",
+                  "K 特殊"
+            ]
+      },
+      {
+            "en": "Arginine",
+            "cn": "精氨酸",
+            "three": "Arg",
+            "one": "R",
+            "family": "碱性",
+            "primaryClass": "碱性",
+            "group": "basic",
+            "essential": false,
+            "note": "胍基，强碱性，尿素循环关键分子",
+            "memory": "Arg = R = 精氨酸",
+            "structure": "arginine.svg",
+            "features": [
+                  "胍基",
+                  "尿素循环"
+            ]
+      },
+      {
+            "en": "Histidine",
+            "cn": "组氨酸",
+            "three": "His",
+            "one": "H",
+            "family": "碱性",
+            "primaryClass": "碱性",
+            "group": "basic",
+            "essential": true,
+            "note": "咪唑环，接近生理 pH 时可参与酸碱催化",
+            "memory": "His = H = 组氨酸",
+            "structure": "histidine.svg",
+            "features": [
+                  "咪唑环",
+                  "酸碱催化"
+            ]
+      }
+];
+
+    const modes = [
+      { id: "mixed", label: "混合随机", sub: "综合抽测" },
+      { id: "en_to_cn", label: "英文 → 中文", sub: "Name to CN" },
+      { id: "cn_to_en", label: "中文 → 英文", sub: "CN to Name" },
+      { id: "three_to_one", label: "三字母 → 单字母", sub: "Gly to G" },
+      { id: "one_to_three", label: "单字母 → 三字母", sub: "G to Gly" },
+      { id: "classification", label: "分类判断", sub: "Family" },
+      { id: "spelling", label: "输入拼写", sub: "Recall" },
+      { id: "match", label: "配对模式", sub: "Pairing" }
+    ];
+
+    const state = {
+      mode: "mixed",
+      current: aminoAcids[1],
+      currentQuestion: null,
+      answered: false,
+      done: 0,
+      correct: 0,
+      streak: 0,
+      limit: 20,
+      wrong: [],
+      wrongLog: [],
+      matchSelected: null,
+      matchSolved: 0,
+      wrongOnly: false,
+      layoutChosen: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      entryModal: $("entryModal"),
+      modeGrid: $("modeGrid"), bankList: $("bankList"), bankCount: $("bankCount"), search: $("searchInput"), familyFilter: $("familyFilter"),
+      qMeta: $("qMeta"), flashCard: $("flashCard"), frontFace: $("frontFace"), backFace: $("backFace"), cardLetter: $("cardLetter"), cardMain: $("cardMain"), cardSub: $("cardSub"),
+      dEnglish: $("dEnglish"), dChinese: $("dChinese"), dCode: $("dCode"), dFamily: $("dFamily"), dMemory: $("dMemory"), dNote: $("dNote"), structureBox: $("structureBox"),
+      promptSmall: $("promptSmall"), promptText: $("promptText"), answerArea: $("answerArea"), progressBar: $("progressBar"), doneStat: $("doneStat"), accStat: $("accStat"), streakStat: $("streakStat"), toast: $("toast"), wrongList: $("wrongList"),
+      questionLimit: $("questionLimit"), autoNext: $("autoNext"), showStructure: $("showStructure"), themeSelect: $("themeSelect"), layoutMode: $("layoutMode"), focusBank: $("focusBank"),
+      leftHome: $("leftHome"), rightHome: $("rightHome"), leftDrawer: $("leftDrawer"), rightDrawer: $("rightDrawer")
+    };
+
+    const panelHomes = {
+      modePanel: els.leftHome,
+      settingsPanel: els.leftHome,
+      profilePanel: els.rightHome,
+      bankPanel: els.rightHome,
+      wrongPanel: els.rightHome,
+      strategyPanel: els.rightHome
+    };
+
+    function normalize(value) {
+      return String(value || "").trim().toLowerCase().replace(/\s+/g, "").replace(/[·,，。.;；:：/\_-]/g, "");
+    }
+    function shuffle(array) { return [...array].sort(() => Math.random() - 0.5); }
+    function sample(array) { return array[Math.floor(Math.random() * array.length)]; }
+    function modeLabel(id) { return (modes.find(m => m.id === id) || modes[0]).label; }
+    function essentialLabel(item) { return item.essential ? "必需 AA" : "非必需 AA"; }
+    function tagClass(item) { return `tag ${item.group || "nonpolar"}`; }
+    function essentialTagClass(item) { return `tag ${item.essential ? "essential" : "nonessential"}`; }
+
+    function getPool() {
+      let base = aminoAcids;
+      const family = els.familyFilter.value;
+      if (family !== "all") {
+        if (family === "含硫") base = base.filter(item => item.features.includes("含硫") || item.group === "sulfur");
+        else base = base.filter(item => item.family === family || item.primaryClass === family);
+      }
+      if (state.wrongOnly && state.wrong.length) {
+        const keys = new Set(state.wrong.map(item => item.one));
+        base = base.filter(item => keys.has(item.one));
+      }
+      return base.length ? base : aminoAcids;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>'"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[ch]));
+    }
+
+    function renderModeButtons() {
+      els.modeGrid.innerHTML = modes.map(mode => `
+        <button class="mode-btn ${state.mode === mode.id ? "active" : ""}" data-mode="${mode.id}" aria-pressed="${state.mode === mode.id}">
+          <span>${mode.label}</span><span>${mode.sub}</span>
+        </button>`).join("");
+      els.modeGrid.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.dataset.mode;
+          state.wrongOnly = false;
+          renderModeButtons();
+          closeMobileSheet(false);
+          nextQuestion();
+        });
+      });
+    }
+
+    function renderBank() {
+      const query = normalize(els.search.value);
+      const family = els.familyFilter.value;
+      let list = aminoAcids.filter(item => {
+        const hay = normalize([item.en, item.cn, item.three, item.one, item.family, item.primaryClass, item.features.join(" "), essentialLabel(item), item.note].join(" "));
+        const byFamily = family === "all" || item.family === family || item.primaryClass === family || (family === "含硫" && (item.features.includes("含硫") || item.group === "sulfur"));
+        return byFamily && (!query || hay.includes(query));
+      });
+      els.bankCount.textContent = `${list.length} / 20`;
+      els.bankList.innerHTML = list.map(item => `
+        <button class="bank-card" data-one="${item.one}">
+          <span class="letter">${item.one}</span>
+          <span><strong>${escapeHTML(item.en)} · ${escapeHTML(item.cn)}</strong><small>${item.three} / ${item.one} · ${escapeHTML(item.note)}</small></span>
+          <span class="bank-tags"><span class="${tagClass(item)}">${escapeHTML(item.family)}</span><span class="${essentialTagClass(item)}">${essentialLabel(item)}</span></span>
+        </button>`).join("");
+      els.bankList.querySelectorAll(".bank-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const item = aminoAcids.find(x => x.one === card.dataset.one);
+          setCurrent(item, state.currentQuestion, true);
+          showToast(`${item.en} · ${item.cn} · ${item.three}/${item.one}`, "ok");
+        });
+      });
+    }
+
+    function renderMeta(item, question) {
+      const hidden = !state.answered;
+      const parts = [`<span class="tag">${question ? question.label : modeLabel(state.mode)}</span>`];
+      if (hidden) {
+        parts.push(`<span class="tag">防剧透模式</span>`);
+        if (question && !["classification"].includes(question.actual)) parts.push(`<span class="${essentialTagClass(item)}">${essentialLabel(item)}</span>`);
+      } else {
+        parts.push(`<span class="${tagClass(item)}">${escapeHTML(item.family)}</span>`);
+        parts.push(`<span class="${essentialTagClass(item)}">${essentialLabel(item)}</span>`);
+        parts.push(`<span class="tag">${item.three} / ${item.one}</span>`);
+        if (item.features.length) parts.push(`<span class="tag">${escapeHTML(item.features.join(" · "))}</span>`);
+      }
+      els.qMeta.innerHTML = parts.join("");
+    }
+
+    function structureImage(item) {
+      const svgSrc = `assets/structures/svg/${encodeURIComponent(item.structure)}`;
+      const pngFallback = item.structure.replace(/\.svg$/i, ".png");
+      const pngSrc = `assets/structures/png/${encodeURIComponent(pngFallback)}`;
+      return `<img class="structure-img" src="${svgSrc}" data-fallback="${pngSrc}" alt="${escapeHTML(item.en)} structural formula" loading="lazy" onerror="if (this.dataset.fallback) { this.src = this.dataset.fallback; this.removeAttribute('data-fallback'); } else { this.replaceWith(document.createTextNode('本地结构式加载失败：${escapeHTML(item.structure)}')); }" />`;
+    }
+
+    function faceFrontText(item, question, reveal = false) {
+      if (!question) return { letter: item.one, main: item.en, sub: "点击翻面查看完整卡片" };
+      if (reveal || state.answered) return { letter: item.one, main: item.en, sub: `${item.cn} · ${item.three}/${item.one}` };
+      const byType = {
+        en_to_cn: { letter: "?", main: item.en, sub: "中文名已隐藏" },
+        cn_to_en: { letter: "?", main: item.cn, sub: "英文名已隐藏" },
+        three_to_one: { letter: "?", main: item.three, sub: "单字母已隐藏" },
+        one_to_three: { letter: item.one, main: item.one, sub: "三字母已隐藏" },
+        classification: { letter: "?", main: `${item.en} · ${item.cn}`, sub: "分类标签已隐藏" },
+        spelling: { letter: "?", main: item.cn, sub: "英文名和缩写已隐藏" },
+        match: { letter: "M", main: "Matching", sub: "配对完成后查看卡片" }
+      };
+      return byType[question.actual] || byType.en_to_cn;
+    }
+
+    function setCurrent(item, question = state.currentQuestion, reveal = false) {
+      state.current = item;
+      if (!reveal && !state.answered) els.flashCard.classList.remove("flipped");
+      const front = faceFrontText(item, question, reveal);
+      els.cardLetter.textContent = front.letter;
+      els.cardMain.textContent = front.main;
+      els.cardSub.textContent = front.sub;
+      els.dEnglish.textContent = item.en;
+      els.dChinese.textContent = item.cn;
+      els.dCode.textContent = `${item.three} / ${item.one}`;
+      els.dFamily.textContent = item.family;
+      const dEssential = $("dEssential");
+      dEssential.textContent = essentialLabel(item);
+      dEssential.className = `essential-pill ${item.essential ? "essential" : "nonessential"}`;
+      els.dMemory.textContent = item.memory;
+      els.dNote.textContent = item.note;
+      els.structureBox.innerHTML = els.showStructure.value === "on" ? structureImage(item) : "<strong>结构式已隐藏</strong>";
+      renderMeta(item, question);
+      syncFlashHeight();
+    }
+
+    function buildQuestion(mode, item) {
+      let actual = mode;
+      if (mode === "mixed") actual = sample(["en_to_cn", "cn_to_en", "three_to_one", "one_to_three", "classification", "spelling"]);
+      if (actual === "match") {
+        return { actual, label: "配对模式", promptSmall: "Match Pairs", prompt: "把英文名和中文名配对。", correct: "", accepted: [], answerText: "配对完成后进入下一题。" };
+      }
+      const builders = {
+        en_to_cn: () => ({ actual, label: "英文 → 中文", promptSmall: "English Name to Chinese", prompt: `${item.en} 对应哪个中文名？`, correct: item.cn, optionField: "cn", subField: "none", accepted: [item.cn], answerText: `${item.en} = ${item.cn} = ${item.three}/${item.one}`, askedField: "cn" }),
+        cn_to_en: () => ({ actual, label: "中文 → 英文", promptSmall: "Chinese to English Name", prompt: `${item.cn} 对应哪个英文名？`, correct: item.en, optionField: "en", subField: "none", accepted: [item.en], answerText: `${item.cn} = ${item.en} = ${item.three}/${item.one}`, askedField: "en" }),
+        three_to_one: () => ({ actual, label: "三字母 → 单字母", promptSmall: "3-letter to 1-letter", prompt: `${item.three} 的单字母缩写是什么？`, correct: item.one, optionField: "one", subField: "none", accepted: [item.one], answerText: `${item.three} = ${item.one} = ${item.cn}`, askedField: "one" }),
+        one_to_three: () => ({ actual, label: "单字母 → 三字母", promptSmall: "1-letter to 3-letter", prompt: `${item.one} 的三字母缩写是什么？`, correct: item.three, optionField: "three", subField: "none", accepted: [item.three], answerText: `${item.one} = ${item.three} = ${item.cn}`, askedField: "three" }),
+        classification: () => ({ actual, label: "分类判断", promptSmall: "AA Family", prompt: `${item.en} · ${item.cn} 属于哪一类？`, correct: item.family, optionField: "family", subField: "none", accepted: [item.family, item.primaryClass], answerText: `${item.en} 主分类：${item.family}。特征：${item.features.join("、") || item.note}。`, askedField: "family" }),
+        spelling: () => ({ actual, label: "输入拼写", promptSmall: "Recall Typing", prompt: `输入 ${item.cn} 的英文名或缩写`, correct: item.en, optionField: "en", subField: "none", accepted: [item.en, item.three, item.one], answerText: `${item.cn} = ${item.en} = ${item.three}/${item.one}`, askedField: "en" })
+      };
+      return builders[actual]();
+    }
+
+    function neutralSub(source, question, isCorrect) {
+      if (!state.answered) return "作答后显示解释";
+      if (question.actual === "classification") return isCorrect ? `正确：${source.note}` : "干扰项：分类不匹配";
+      return isCorrect ? `${source.en} · ${source.cn} · ${source.three}/${source.one}` : `干扰项：${source.en} · ${source.cn}`;
+    }
+
+    function makeOptions(question, item) {
+      if (question.actual === "classification") {
+        const families = ["非极性脂肪族", "芳香族", "极性不带电", "酸性", "碱性"];
+        return shuffle(families).map(value => ({ value, sub: "作答后显示解释", source: aminoAcids.find(x => x.family === value) || item }));
+      }
+      const values = new Set([question.correct]);
+      const pool = shuffle(aminoAcids.filter(x => x.one !== item.one));
+      for (const candidate of pool) {
+        values.add(candidate[question.optionField]);
+        if (values.size >= 4) break;
+      }
+      return shuffle([...values]).map(value => {
+        const source = aminoAcids.find(x => x[question.optionField] === value) || item;
+        return { value, sub: "作答后显示解释", source };
+      });
+    }
+
+    function renderChoiceQuestion(question, item) {
+      const options = makeOptions(question, item);
+      els.answerArea.innerHTML = `<div class="answers">${options.map((option, index) => `
+        <button class="answer-btn" data-value="${escapeHTML(option.value)}" data-index="${index + 1}">
+          <b>${index + 1}. ${escapeHTML(option.value)}</b>
+          <small>${escapeHTML(option.sub)}</small>
+        </button>`).join("")}</div>`;
+      els.answerArea.querySelectorAll(".answer-btn").forEach(btn => {
+        btn.addEventListener("click", () => checkAnswer(btn.dataset.value, btn));
+      });
+    }
+
+    function renderTypeQuestion(question) {
+      els.answerArea.innerHTML = `
+        <div class="type-mode">
+          <div class="type-row"><input id="typeInput" autocomplete="off" placeholder="输入英文名、三字母或单字母缩写" /><button class="btn primary" id="typeSubmit">提交</button></div>
+          <div class="feedback" id="typeFeedback">提示：大小写、空格和标点不影响判定。</div>
+        </div>`;
+      const input = $("typeInput");
+      const submit = () => checkAnswer(input.value, null);
+      $("typeSubmit").addEventListener("click", submit);
+      input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function renderMatchQuestion() {
+      const pool = shuffle(getPool()).slice(0, 6);
+      state.matchSelected = null;
+      state.matchSolved = 0;
+      els.answerArea.innerHTML = `<div class="match-grid">${shuffle(pool.flatMap(item => [
+        { type: "en", text: item.en, key: item.one },
+        { type: "cn", text: item.cn, key: item.one }
+      ])).map(card => `<button class="match-card" data-key="${card.key}" data-type="${card.type}">${escapeHTML(card.text)}</button>`).join("")}</div>`;
+      els.answerArea.querySelectorAll(".match-card").forEach(card => {
+        card.addEventListener("click", () => handleMatch(card));
+      });
+    }
+
+    function revealChoiceDetails() {
+      if (!state.currentQuestion || state.currentQuestion.actual === "spelling" || state.currentQuestion.actual === "match") return;
+      els.answerArea.querySelectorAll(".answer-btn").forEach(btn => {
+        const value = btn.dataset.value;
+        const question = state.currentQuestion;
+        const source = aminoAcids.find(x => x[question.optionField] === value || x.family === value) || state.current;
+        const isCorrect = normalize(value) === normalize(question.correct);
+        btn.classList.add("revealed");
+        const small = btn.querySelector("small");
+        if (small) small.textContent = neutralSub(source, question, isCorrect);
+      });
+    }
+
+    function checkAnswer(value, button) {
+      if (state.answered) return;
+      const question = state.currentQuestion;
+      const ok = question.accepted.some(answer => normalize(answer) === normalize(value));
+      state.answered = true;
+      state.done += 1;
+      if (ok) { state.correct += 1; state.streak += 1; }
+      else { state.streak = 0; addWrong(state.current, { mode: question.actual, prompt: question.prompt, chosen: value, correct: question.correct }); }
+
+      if (button) {
+        els.answerArea.querySelectorAll(".answer-btn").forEach(btn => {
+          btn.classList.add("disabled");
+          const isCorrect = normalize(btn.dataset.value) === normalize(question.correct);
+          if (isCorrect) btn.classList.add("correct");
+        });
+        if (!ok) button.classList.add("wrong");
+      } else {
+        const feedback = $("typeFeedback");
+        if (feedback) {
+          feedback.className = `feedback ${ok ? "ok" : "bad"}`;
+          feedback.textContent = ok ? `正确：${question.answerText}` : `不对。正确答案：${question.answerText}`;
+        }
+      }
+      revealChoiceDetails();
+      setCurrent(state.current, question, true);
+      els.flashCard.classList.add("flipped");
+      updateStats();
+      renderWrongList();
+      saveProgress();
+      showScore(ok ? "+1" : "错题 +1");
+      showToast(ok ? `正确：${question.answerText}` : `不对：${question.answerText}`, ok ? "ok" : "bad");
+      if (els.autoNext.value === "on" && ok && state.mode !== "spelling") setTimeout(nextQuestion, 900);
+    }
+
+    function handleMatch(card) {
+      if (card.classList.contains("solved")) return;
+      if (!state.matchSelected) {
+        state.matchSelected = card;
+        card.classList.add("selected");
+        return;
+      }
+      const first = state.matchSelected;
+      if (first === card) { first.classList.remove("selected"); state.matchSelected = null; return; }
+      const match = first.dataset.key === card.dataset.key && first.dataset.type !== card.dataset.type;
+      if (match) {
+        first.classList.remove("selected"); first.classList.add("solved"); card.classList.add("solved");
+        state.matchSolved += 1;
+        if (state.matchSolved >= 6) {
+          state.answered = true; state.done += 1; state.correct += 1; state.streak += 1; updateStats(); saveProgress(); showToast("配对完成", "ok"); setTimeout(nextQuestion, 900);
+        }
+      } else {
+        first.classList.remove("selected"); card.classList.add("wrong"); setTimeout(() => card.classList.remove("wrong"), 360); state.streak = 0;
+      }
+      state.matchSelected = null;
+    }
+
+    function nextQuestion() {
+      const pool = getPool();
+      const item = sample(pool);
+      const question = buildQuestion(state.mode, item);
+      state.currentQuestion = question;
+      state.answered = false;
+      els.promptSmall.textContent = question.promptSmall;
+      els.promptText.textContent = question.prompt;
+      setCurrent(item, question, false);
+      if (question.actual === "spelling") renderTypeQuestion(question);
+      else if (question.actual === "match") renderMatchQuestion(question);
+      else renderChoiceQuestion(question, item);
+      updateStats();
+      saveProgress();
+      if (els.focusBank.value === "on") document.body.classList.add("focus-bank");
+    }
+
+    function addWrong(item, detail = null) {
+      if (!state.wrong.some(x => x.one === item.one)) state.wrong.push(item);
+      if (detail) state.wrongLog.unshift({ one: item.one, ts: Date.now(), ...detail });
+      state.wrongLog = state.wrongLog.slice(0, 80);
+    }
+    function renderWrongList() {
+      if (!state.wrong.length) {
+        els.wrongList.innerHTML = `<div class="wrong-item"><span>暂无错题</span><small>Wrong book</small></div>`;
+        return;
+      }
+      els.wrongList.innerHTML = state.wrong.map(item => {
+        const last = state.wrongLog.find(log => log.one === item.one);
+        const reason = last ? `${modeLabel(last.mode)} · 你选：${escapeHTML(last.chosen)}` : `${item.three}/${item.one} · ${item.family}`;
+        return `<div class="wrong-item"><span>${escapeHTML(item.en)} · ${escapeHTML(item.cn)}<br><small>${reason}</small></span><button class="btn small" data-remove="${item.one}">移除</button></div>`;
+      }).join("");
+      els.wrongList.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", () => { state.wrong = state.wrong.filter(item => item.one !== btn.dataset.remove); renderWrongList(); saveProgress(); });
+      });
+    }
+    function accuracy() { return state.done ? Math.round((state.correct / state.done) * 100) : 0; }
+    function updateStats() {
+      els.doneStat.textContent = state.done;
+      els.accStat.textContent = `${accuracy()}%`;
+      els.streakStat.textContent = state.streak;
+      const pct = state.limit === 999 ? Math.min(100, (state.done % 20) * 5) : Math.min(100, (state.done / state.limit) * 100);
+      els.progressBar.style.width = `${pct}%`;
+      els.progressBar.parentElement.setAttribute("aria-valuenow", String(Math.round(pct)));
+    }
+    function showToast(message, type = "") {
+      els.toast.textContent = message;
+      els.toast.className = `toast show ${type}`;
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => { els.toast.className = `toast ${type}`; }, 1800);
+    }
+    function showScore(text) {
+      const badge = document.createElement("div");
+      badge.className = "floating-score"; badge.textContent = text;
+      $("practicePanel").appendChild(badge);
+      setTimeout(() => badge.remove(), 760);
+    }
+    function syncFlashHeight() {
+      requestAnimationFrame(() => {
+        const active = els.flashCard.classList.contains("flipped") ? els.backFace : els.frontFace;
+        const base = document.body.dataset.layout === "phone" ? 318 : 340;
+        const cap = document.body.dataset.layout === "phone" ? 430 : 520;
+        const h = Math.min(cap, Math.max(base, active.scrollHeight + 18));
+        els.flashCard.style.height = `${h}px`;
+        els.flashCard.style.minHeight = `${h}px`;
+      });
+    }
+
+    function applyLayout(layout, chosen = true) {
+      document.body.dataset.layout = layout;
+      els.layoutMode.value = layout;
+      if (chosen) state.layoutChosen = true;
+      closePhoneDrawer();
+      if (layout === "phone") document.body.classList.remove("drawer-left-closed", "drawer-right-closed");
+      syncFlashHeight();
+      saveProgress();
+    }
+    function openEntryIfNeeded() {
+      if (state.layoutChosen) els.entryModal.classList.add("hidden");
+      else els.entryModal.classList.remove("hidden");
+    }
+    function restorePanels() {
+      for (const [id, home] of Object.entries(panelHomes)) {
+        const panel = $(id);
+        if (panel && panel.parentElement !== home) home.appendChild(panel);
+      }
+    }
+    function openPhoneDrawer(side) {
+      if (document.body.dataset.layout !== "phone") return;
+      restorePanels();
+      document.body.classList.remove("phone-left-open", "phone-right-open");
+      if (side === "left") document.body.classList.add("phone-left-open", "phone-drawer-open");
+      if (side === "right") document.body.classList.add("phone-right-open", "phone-drawer-open");
+      document.querySelectorAll(".phone-dock button").forEach(btn => btn.classList.toggle("active", btn.dataset.phoneOpen === side));
+      syncFlashHeight();
+    }
+    function closePhoneDrawer() {
+      document.body.classList.remove("phone-left-open", "phone-right-open", "phone-drawer-open");
+      document.querySelectorAll(".phone-dock button").forEach(btn => btn.classList.remove("active"));
+    }
+    function closeMobileSheet() { closePhoneDrawer(); }
+
+    function saveProgress() {
+      const data = {
+        version: 2,
+        done: state.done, correct: state.correct, streak: state.streak,
+        wrong: state.wrong.map(item => item.one), wrongLog: state.wrongLog,
+        layoutChosen: state.layoutChosen,
+        settings: {
+          limit: els.questionLimit.value, autoNext: els.autoNext.value, showStructure: els.showStructure.value,
+          theme: els.themeSelect.value, layout: els.layoutMode.value, family: els.familyFilter.value, focusBank: els.focusBank.value
+        }
+      };
+      localStorage.setItem("aa_academy_v2", JSON.stringify(data));
+    }
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem("aa_academy_v2");
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        state.done = data.done || 0; state.correct = data.correct || 0; state.streak = data.streak || 0;
+        state.wrong = (data.wrong || []).map(one => aminoAcids.find(item => item.one === one)).filter(Boolean);
+        state.wrongLog = data.wrongLog || [];
+        state.layoutChosen = Boolean(data.layoutChosen);
+        if (data.settings) {
+          els.questionLimit.value = data.settings.limit || "20";
+          els.autoNext.value = data.settings.autoNext || "on";
+          els.showStructure.value = data.settings.showStructure || "on";
+          els.themeSelect.value = data.settings.theme || "light";
+          els.layoutMode.value = data.settings.layout || "desktop";
+          els.familyFilter.value = data.settings.family || "all";
+          els.focusBank.value = data.settings.focusBank || "on";
+          document.body.dataset.theme = els.themeSelect.value;
+          document.body.dataset.layout = els.layoutMode.value;
+          state.limit = Number(els.questionLimit.value);
+        }
+      } catch (error) { console.warn(error); }
+    }
+    function resetRound() { state.done = 0; state.correct = 0; state.streak = 0; state.answered = false; updateStats(); saveProgress(); nextQuestion(); showToast("本轮已重置", "ok"); }
+    function speakCurrent() {
+      if (!("speechSynthesis" in window)) { showToast("当前浏览器不支持语音朗读", "bad"); return; }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(state.current.en);
+      utterance.lang = "en-US"; utterance.rate = 0.86; utterance.pitch = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+    function isTypingTarget(target) {
+      const tag = target.tagName ? target.tagName.toLowerCase() : "";
+      return tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable;
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-pick-layout]").forEach(btn => {
+        btn.addEventListener("click", () => { applyLayout(btn.dataset.pickLayout, true); els.entryModal.classList.add("hidden"); showToast(btn.dataset.pickLayout === "phone" ? "已进入手机模式" : "已进入电脑模式", "ok"); });
+      });
+      $("leftDrawerToggle").addEventListener("click", () => { document.body.classList.toggle("drawer-left-closed"); });
+      $("rightDrawerToggle").addEventListener("click", () => { document.body.classList.toggle("drawer-right-closed"); });
+      $("nextBtn").addEventListener("click", nextQuestion);
+      $("flipBtn").addEventListener("click", () => {
+        els.flashCard.classList.toggle("flipped");
+        syncFlashHeight();
+        if (document.body.dataset.layout === "phone") openPhoneDrawer("right");
+      });
+      $("revealBtn").addEventListener("click", () => { setCurrent(state.current, state.currentQuestion, true); els.flashCard.classList.add("flipped"); syncFlashHeight(); });
+      $("markBtn").addEventListener("click", () => { addWrong(state.current, { mode: state.currentQuestion?.actual || state.mode, prompt: "手动加入", chosen: "手动", correct: state.current.en }); renderWrongList(); saveProgress(); showToast(`${state.current.en} 已加入错题`, "ok"); });
+      $("speakBtn").addEventListener("click", speakCurrent);
+      $("shuffleMode").addEventListener("click", () => { state.mode = sample(modes).id; renderModeButtons(); nextQuestion(); });
+      $("resetBtn").addEventListener("click", resetRound);
+      $("saveSettingsBtn").addEventListener("click", () => {
+        state.limit = Number(els.questionLimit.value);
+        document.body.dataset.theme = els.themeSelect.value;
+        applyLayout(els.layoutMode.value, true);
+        setCurrent(state.current, state.currentQuestion, state.answered);
+        updateStats();
+        showToast("设置已保存", "ok");
+      });
+      $("clearWrongBtn").addEventListener("click", () => { state.wrong = []; state.wrongLog = []; state.wrongOnly = false; renderWrongList(); saveProgress(); showToast("错题本已清空", "ok"); });
+      $("wrongModeBtn").addEventListener("click", () => {
+        if (!state.wrong.length) { showToast("错题本为空，先练一轮", "bad"); return; }
+        state.wrongOnly = true; state.mode = "mixed"; renderModeButtons(); closePhoneDrawer(); nextQuestion(); showToast("已进入错题专练", "ok");
+      });
+      els.search.addEventListener("input", renderBank);
+      els.familyFilter.addEventListener("change", () => { renderBank(); nextQuestion(); saveProgress(); });
+      els.questionLimit.addEventListener("change", () => { state.limit = Number(els.questionLimit.value); updateStats(); saveProgress(); });
+      els.themeSelect.addEventListener("change", () => { document.body.dataset.theme = els.themeSelect.value; saveProgress(); });
+      els.layoutMode.addEventListener("change", () => { applyLayout(els.layoutMode.value, true); setCurrent(state.current, state.currentQuestion, state.answered); });
+      els.showStructure.addEventListener("change", () => { setCurrent(state.current, state.currentQuestion, state.answered); saveProgress(); });
+      els.autoNext.addEventListener("change", saveProgress);
+      els.focusBank.addEventListener("change", saveProgress);
+      document.querySelectorAll("[data-phone-open]").forEach(btn => btn.addEventListener("click", () => openPhoneDrawer(btn.dataset.phoneOpen)));
+      document.querySelectorAll("[data-phone-close]").forEach(btn => btn.addEventListener("click", closePhoneDrawer));
+      document.querySelectorAll(".bank-drawer").forEach(drawer => {
+        drawer.addEventListener("toggle", () => {
+          if (!drawer.open) return;
+          document.querySelectorAll(".bank-drawer").forEach(other => { if (other !== drawer) other.open = false; });
+          syncFlashHeight();
+        });
+      });
+      $("drawerScrim").addEventListener("click", closePhoneDrawer);
+      window.addEventListener("resize", syncFlashHeight);
+      document.addEventListener("keydown", (e) => {
+        if (isTypingTarget(e.target)) return;
+        if (e.key === "Escape") closePhoneDrawer();
+        if (e.key === " ") { e.preventDefault(); els.flashCard.classList.toggle("flipped"); syncFlashHeight(); }
+        if (e.key === "n" || e.key === "N") nextQuestion();
+        if (["1","2","3","4","5","6"].includes(e.key)) {
+          const btns = [...els.answerArea.querySelectorAll(".answer-btn")];
+          const target = btns[Number(e.key) - 1];
+          if (target) target.click();
+        }
+      });
+    }
+
+    function init() {
+      loadProgress();
+      renderModeButtons(); renderBank(); renderWrongList(); updateStats(); bindEvents(); nextQuestion(); openEntryIfNeeded();
+      setTimeout(syncFlashHeight, 120);
+    }
+    init();
+  </script>
+</body>
+</html>
