@@ -115,6 +115,9 @@
     .mini-stat { border: 3px solid var(--ink); background: var(--white); padding: 6px 8px; min-width: 78px; }
     .mini-stat b { display: block; font-size: 19px; line-height: 1; letter-spacing: -0.04em; }
     .mini-stat span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 950; text-transform: uppercase; }
+    .nav-trigger { min-width: 142px; text-align: left; line-height: 1.05; }
+    .nav-trigger strong { display: block; font-size: 14px; }
+    .nav-trigger small { display: block; margin-top: 4px; font-size: 9px; opacity: .82; white-space: nowrap; }
 
     .workspace {
       display: grid;
@@ -263,6 +266,23 @@
     .drawer-scrim { display: none; }
     .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(120px); z-index: 120; max-width: min(90vw, 560px); border: var(--line) solid var(--ink); background: var(--white); padding: 14px 18px; box-shadow: 12px 12px 0 var(--shadow); font-weight: 950; transition: transform 360ms cubic-bezier(.2,.8,.2,1); }
     .toast.show { transform: translateX(-50%) translateY(0); } .toast.ok { background: var(--soft-green); } .toast.bad { background: var(--soft-red); }
+    .help-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .help-actions .btn { min-height: 52px; }
+    .info-modal { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; padding: 18px; background: rgba(16,16,16,.62); }
+    .info-modal.hidden { display: none; }
+    .info-card { width: min(620px, 100%); max-height: min(82vh, 760px); overflow: auto; border: var(--line) solid var(--ink); background: var(--panel); box-shadow: 16px 16px 0 var(--shadow); padding: 22px; }
+    .info-card h2 { margin: 6px 0 14px; font-size: clamp(30px, 6vw, 52px); line-height: .95; letter-spacing: 0; }
+    .info-card-body { color: var(--muted); font-weight: 760; line-height: 1.7; }
+    .info-card-body ul { padding-left: 22px; }
+    .info-card-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .release-version { display: inline-flex; border: 3px solid var(--ink); background: var(--yellow); padding: 4px 8px; font-weight: 950; }
+    .tour-layer { position: fixed; inset: 0; z-index: 125; pointer-events: none; }
+    .tour-layer.hidden { display: none; }
+    .tour-target { position: relative !important; z-index: 126 !important; box-shadow: 0 0 0 6px var(--yellow), 0 0 0 9999px rgba(16,16,16,.62) !important; }
+    .tour-popover { position: fixed; z-index: 127; width: min(340px, calc(100vw - 28px)); border: var(--line) solid var(--ink); background: var(--white); box-shadow: 12px 12px 0 var(--shadow); padding: 16px; pointer-events: auto; }
+    .tour-popover h3 { margin: 4px 0 8px; font-size: 24px; letter-spacing: 0; }
+    .tour-popover p { margin: 0 0 14px; color: var(--muted); line-height: 1.55; font-weight: 760; }
+    .tour-actions { display: flex; justify-content: space-between; gap: 8px; }
     .floating-score { position: absolute; z-index: 8; pointer-events: none; right: 28px; top: 22px; border: var(--line) solid var(--ink); background: var(--yellow); padding: 9px 12px; font-weight: 1000; box-shadow: 8px 8px 0 var(--shadow); animation: fly 720ms cubic-bezier(.2,.8,.2,1) forwards; }
 
     @keyframes pop { 0% { transform: scale(.96); } 55% { transform: scale(1.035); } 100% { transform: scale(1); } }
@@ -277,8 +297,20 @@
     body[data-layout="desktop"] .drawer { min-height: 0; overflow: hidden; }
     body[data-layout="desktop"] .panel-stack { height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; align-content: start; }
     body[data-layout="desktop"] .right-drawer { background: var(--panel); }
-    body[data-layout="desktop"] .right-drawer .panel-stack { gap: 0; background: var(--panel); }
-    body[data-layout="desktop"] .right-drawer .bank-drawer { border-bottom: var(--line) solid var(--ink); }
+    body[data-layout="desktop"] .right-drawer .panel-stack {
+      display: flex; flex-direction: column; overflow: hidden;
+      gap: 0; background: var(--panel);
+    }
+    body[data-layout="desktop"] .right-drawer .bank-drawer {
+      flex: 0 0 auto; min-height: 0; border-bottom: var(--line) solid var(--ink);
+    }
+    body[data-layout="desktop"] .right-drawer .bank-drawer[open] {
+      display: grid; flex: 1 1 auto; min-height: 0;
+      grid-template-rows: auto minmax(0, 1fr); overflow: hidden;
+    }
+    body[data-layout="desktop"] .right-drawer .bank-drawer[open] .bank-drawer-body {
+      min-height: 0; overflow: auto; align-content: start;
+    }
     body[data-layout="desktop"] .center { min-height: 0; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
     body[data-layout="desktop"] .focus-hero { display: none; }
     body[data-layout="desktop"] .practice-panel {
@@ -358,6 +390,9 @@
       height: 100%; min-height: 0; overflow: auto; background: var(--ink); display: grid;
       grid-auto-rows: max-content; gap: var(--line); align-content: start;
     }
+    body[data-layout="phone"] .right-drawer,
+    body[data-layout="phone"] .right-drawer .panel-stack { background: var(--panel); }
+    body[data-layout="phone"] .right-drawer .bank-drawer { border-bottom: var(--line) solid var(--ink); }
     body[data-layout="phone"] .panel-stack > .panel + .panel { border-top: 0; }
     body[data-layout="phone"] .panel { padding: 14px; background: var(--panel); }
     body[data-layout="phone"] .mode-btn { min-height: 58px; }
@@ -405,6 +440,9 @@
       .stat-strip { justify-content: flex-start; }
       .detail-grid { grid-template-columns: 1fr; }
       body[data-layout="phone"] .detail-grid { grid-template-columns: 1fr; }
+      .nav-trigger { min-width: 0; }
+      .nav-trigger small { display: none; }
+      .help-actions { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
@@ -426,7 +464,7 @@
   <div class="app">
     <header class="topbar">
       <div class="top-cell drawer-toggle-cell">
-        <button class="btn small yellow" id="leftDrawerToggle" aria-pressed="false">Setting</button>
+        <button class="btn small yellow nav-trigger" id="leftDrawerToggle" aria-pressed="false"><strong>设置与帮助</strong><small>模式 · 题量 · 使用说明</small></button>
       </div>
       <div class="top-cell brand-line">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
@@ -443,14 +481,14 @@
         </div>
       </div>
       <div class="top-cell drawer-toggle-cell" style="justify-content:flex-end;">
-        <button class="btn small blue" id="rightDrawerToggle" aria-pressed="false">Bank</button>
+        <button class="btn small blue nav-trigger" id="rightDrawerToggle" aria-pressed="false"><strong>学习资料</strong><small>卡片 · 词库 · 错题</small></button>
       </div>
     </header>
 
     <div class="workspace">
       <aside class="drawer left-drawer" id="leftDrawer" aria-label="Setting 抽屉">
         <div class="mobile-drawer-head">
-          <strong>Setting</strong>
+          <strong>设置与帮助</strong>
           <button class="btn small" data-phone-close>返回</button>
         </div>
         <div class="panel-stack" id="leftHome">
@@ -472,6 +510,10 @@
           <section class="panel practice-note-panel">
             <div class="panel-title"><span>Practice Notes</span></div>
             <p class="practice-note">先看题目，再做判断；提交后再查看解释、结构式和易混点。主训练区只保留高频答题操作，查阅和调整放在左右侧栏。</p>
+            <div class="help-actions">
+              <button class="btn yellow" id="replayGuideBtn">首次使用指导</button>
+              <button class="btn blue" id="releaseNotesBtn">更新日志</button>
+            </div>
           </section>
         </div>
       </aside>
@@ -508,7 +550,7 @@
 
       <aside class="drawer right-drawer" id="rightDrawer" aria-label="Bank 抽屉">
         <div class="mobile-drawer-head">
-          <strong>Bank</strong>
+          <strong>学习资料</strong>
           <button class="btn small" data-phone-close>返回</button>
         </div>
         <div class="panel-stack" id="rightHome">
@@ -573,12 +615,49 @@
 
   <div class="drawer-scrim" id="drawerScrim" aria-hidden="true"></div>
   <nav class="phone-dock" aria-label="手机工具栏">
-    <button data-phone-open="left">Setting</button>
-    <button data-phone-open="right">Bank</button>
+    <button data-phone-open="left">设置 / 帮助</button>
+    <button data-phone-open="right">学习资料</button>
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <div class="info-modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-card">
+      <span class="release-version" id="infoModalEyebrow">AA Academy</span>
+      <h2 id="infoModalTitle">本次更新</h2>
+      <div class="info-card-body" id="infoModalBody"></div>
+      <div class="info-card-actions">
+        <button class="btn primary" id="infoModalClose">开始练习</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tour-layer hidden" id="tourLayer" aria-live="polite">
+    <div class="tour-popover" id="tourPopover">
+      <span class="release-version" id="tourProgress">1 / 3</span>
+      <h3 id="tourTitle">选择训练模式</h3>
+      <p id="tourText"></p>
+      <div class="tour-actions">
+        <button class="btn small" id="tourSkip">跳过</button>
+        <button class="btn yellow" id="tourNext">下一步</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const APP_VERSION = "1.1.0";
+    const RELEASE_NOTES = [
+      {
+        version: "1.1.0",
+        date: "2026-06-27",
+        items: [
+          "同一轮训练不再重复出现相同题目",
+          "分类题改为明确的侧链极性/电荷四分类",
+          "新增首次使用指导、更新日志和版本通知",
+          "设置与学习资料入口更加醒目"
+        ]
+      }
+    ];
+
     const aminoAcids = [
       {
             "en": "Glycine",
@@ -923,6 +1002,25 @@
       }
 ];
 
+    const polarityByCode = {
+      G: "非极性疏水", A: "非极性疏水", V: "非极性疏水", L: "非极性疏水", I: "非极性疏水",
+      P: "非极性疏水", M: "非极性疏水", F: "非极性疏水", W: "非极性疏水",
+      S: "极性不带电", T: "极性不带电", C: "极性不带电", N: "极性不带电", Q: "极性不带电", Y: "极性不带电",
+      D: "酸性（通常带负电）", E: "酸性（通常带负电）",
+      K: "碱性（通常带正电）", R: "碱性（通常带正电）", H: "碱性（通常带正电）"
+    };
+    const structureByCode = {
+      G: "脂肪族（最小侧链）", A: "非极性脂肪族", V: "非极性脂肪族", L: "非极性脂肪族", I: "非极性脂肪族",
+      P: "环状", M: "含硫", F: "芳香族", Y: "芳香族", W: "芳香族",
+      S: "含羟基", T: "含羟基", C: "含硫", N: "酰胺", Q: "酰胺",
+      D: "羧酸侧链", E: "羧酸侧链", K: "氨基侧链", R: "胍基", H: "咪唑环"
+    };
+    aminoAcids.forEach(item => {
+      item.polarityClass = polarityByCode[item.one];
+      item.structureClass = structureByCode[item.one];
+      item.primaryClass = item.polarityClass;
+    });
+
     const modes = [
       { id: "mixed", label: "混合随机", sub: "综合抽测" },
       { id: "en_to_cn", label: "英文 → 中文", sub: "Name to CN" },
@@ -948,7 +1046,14 @@
       matchSelected: null,
       matchSolved: 0,
       wrongOnly: false,
-      layoutChosen: false
+      layoutChosen: false,
+      onboardingCompleted: false,
+      lastSeenVersion: "",
+      hasSavedProgress: false,
+      questionQueue: [],
+      queueIndex: 0,
+      queueSignature: "",
+      tourStep: -1
     };
 
     const $ = (id) => document.getElementById(id);
@@ -959,7 +1064,9 @@
       dEnglish: $("dEnglish"), dChinese: $("dChinese"), dCode: $("dCode"), dFamily: $("dFamily"), dMemory: $("dMemory"), dNote: $("dNote"), structureBox: $("structureBox"),
       promptSmall: $("promptSmall"), promptText: $("promptText"), answerArea: $("answerArea"), progressBar: $("progressBar"), doneStat: $("doneStat"), accStat: $("accStat"), streakStat: $("streakStat"), toast: $("toast"), wrongList: $("wrongList"),
       questionLimit: $("questionLimit"), autoNext: $("autoNext"), showStructure: $("showStructure"), themeSelect: $("themeSelect"), layoutMode: $("layoutMode"), focusBank: $("focusBank"),
-      leftHome: $("leftHome"), rightHome: $("rightHome"), leftDrawer: $("leftDrawer"), rightDrawer: $("rightDrawer")
+      leftHome: $("leftHome"), rightHome: $("rightHome"), leftDrawer: $("leftDrawer"), rightDrawer: $("rightDrawer"),
+      infoModal: $("infoModal"), infoModalEyebrow: $("infoModalEyebrow"), infoModalTitle: $("infoModalTitle"), infoModalBody: $("infoModalBody"),
+      tourLayer: $("tourLayer"), tourPopover: $("tourPopover"), tourProgress: $("tourProgress"), tourTitle: $("tourTitle"), tourText: $("tourText")
     };
 
     const panelHomes = {
@@ -974,7 +1081,14 @@
     function normalize(value) {
       return String(value || "").trim().toLowerCase().replace(/\s+/g, "").replace(/[·,，。.;；:：/\_-]/g, "");
     }
-    function shuffle(array) { return [...array].sort(() => Math.random() - 0.5); }
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
     function sample(array) { return array[Math.floor(Math.random() * array.length)]; }
     function modeLabel(id) { return (modes.find(m => m.id === id) || modes[0]).label; }
     function essentialLabel(item) { return item.essential ? "必需 AA" : "非必需 AA"; }
@@ -995,6 +1109,44 @@
       return base.length ? base : aminoAcids;
     }
 
+    const mixedQuestionModes = ["en_to_cn", "cn_to_en", "three_to_one", "one_to_three", "classification", "spelling"];
+
+    function getQueueSignature() {
+      return [state.mode, els.familyFilter.value, state.wrongOnly ? "wrong" : "all", getPool().map(item => item.one).join("")].join("|");
+    }
+
+    function buildQuestionQueue() {
+      const pool = getPool();
+      if (state.mode !== "mixed") {
+        return shuffle(pool).map(item => ({ one: item.one, mode: state.mode }));
+      }
+      const modeOrders = new Map(pool.map(item => [item.one, shuffle(mixedQuestionModes)]));
+      const queue = [];
+      for (let pass = 0; pass < mixedQuestionModes.length; pass += 1) {
+        const passEntries = pool.map(item => ({ one: item.one, mode: modeOrders.get(item.one)[pass] }));
+        queue.push(...shuffle(passEntries));
+      }
+      return queue;
+    }
+
+    function invalidateQuestionQueue() {
+      state.questionQueue = [];
+      state.queueIndex = 0;
+      state.queueSignature = "";
+    }
+
+    function takeNextQuestionEntry() {
+      const signature = getQueueSignature();
+      if (state.queueSignature !== signature || state.queueIndex >= state.questionQueue.length) {
+        state.questionQueue = buildQuestionQueue();
+        state.queueIndex = 0;
+        state.queueSignature = signature;
+      }
+      const entry = state.questionQueue[state.queueIndex];
+      state.queueIndex += 1;
+      return entry;
+    }
+
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>'"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[ch]));
     }
@@ -1008,6 +1160,7 @@
         btn.addEventListener("click", () => {
           state.mode = btn.dataset.mode;
           state.wrongOnly = false;
+          invalidateQuestionQueue();
           renderModeButtons();
           closeMobileSheet(false);
           nextQuestion();
@@ -1086,7 +1239,7 @@
       els.dEnglish.textContent = item.en;
       els.dChinese.textContent = item.cn;
       els.dCode.textContent = `${item.three} / ${item.one}`;
-      els.dFamily.textContent = item.family;
+      els.dFamily.textContent = `${item.polarityClass} · ${item.structureClass}`;
       const dEssential = $("dEssential");
       dEssential.textContent = essentialLabel(item);
       dEssential.className = `essential-pill ${item.essential ? "essential" : "nonessential"}`;
@@ -1098,8 +1251,7 @@
     }
 
     function buildQuestion(mode, item) {
-      let actual = mode;
-      if (mode === "mixed") actual = sample(["en_to_cn", "cn_to_en", "three_to_one", "one_to_three", "classification", "spelling"]);
+      const actual = mode;
       if (actual === "match") {
         return { actual, label: "配对模式", promptSmall: "Match Pairs", prompt: "把英文名和中文名配对。", correct: "", accepted: [], answerText: "配对完成后进入下一题。" };
       }
@@ -1108,7 +1260,7 @@
         cn_to_en: () => ({ actual, label: "中文 → 英文", promptSmall: "Chinese to English Name", prompt: `${item.cn} 对应哪个英文名？`, correct: item.en, optionField: "en", subField: "none", accepted: [item.en], answerText: `${item.cn} = ${item.en} = ${item.three}/${item.one}`, askedField: "en" }),
         three_to_one: () => ({ actual, label: "三字母 → 单字母", promptSmall: "3-letter to 1-letter", prompt: `${item.three} 的单字母缩写是什么？`, correct: item.one, optionField: "one", subField: "none", accepted: [item.one], answerText: `${item.three} = ${item.one} = ${item.cn}`, askedField: "one" }),
         one_to_three: () => ({ actual, label: "单字母 → 三字母", promptSmall: "1-letter to 3-letter", prompt: `${item.one} 的三字母缩写是什么？`, correct: item.three, optionField: "three", subField: "none", accepted: [item.three], answerText: `${item.one} = ${item.three} = ${item.cn}`, askedField: "three" }),
-        classification: () => ({ actual, label: "分类判断", promptSmall: "AA Family", prompt: `${item.en} · ${item.cn} 属于哪一类？`, correct: item.family, optionField: "family", subField: "none", accepted: [item.family, item.primaryClass], answerText: `${item.en} 主分类：${item.family}。特征：${item.features.join("、") || item.note}。`, askedField: "family" }),
+        classification: () => ({ actual, label: "极性 / 电荷分类", promptSmall: "Side-chain Polarity & Charge", prompt: `${item.en} · ${item.cn} 按侧链极性 / 电荷属于哪一类？`, correct: item.polarityClass, optionField: "polarityClass", subField: "none", accepted: [item.polarityClass], answerText: `${item.en}：${item.polarityClass}；结构标签：${item.structureClass}。${item.note}`, askedField: "polarityClass" }),
         spelling: () => ({ actual, label: "输入拼写", promptSmall: "Recall Typing", prompt: `输入 ${item.cn} 的英文名或缩写`, correct: item.en, optionField: "en", subField: "none", accepted: [item.en, item.three, item.one], answerText: `${item.cn} = ${item.en} = ${item.three}/${item.one}`, askedField: "en" })
       };
       return builders[actual]();
@@ -1116,14 +1268,14 @@
 
     function neutralSub(source, question, isCorrect) {
       if (!state.answered) return "作答后显示解释";
-      if (question.actual === "classification") return isCorrect ? `正确：${source.note}` : "干扰项：分类不匹配";
+      if (question.actual === "classification") return isCorrect ? `正确：${source.polarityClass}；${source.structureClass}` : "干扰项：极性 / 电荷类别不匹配";
       return isCorrect ? `${source.en} · ${source.cn} · ${source.three}/${source.one}` : `干扰项：${source.en} · ${source.cn}`;
     }
 
     function makeOptions(question, item) {
       if (question.actual === "classification") {
-        const families = ["非极性脂肪族", "芳香族", "极性不带电", "酸性", "碱性"];
-        return shuffle(families).map(value => ({ value, sub: "作答后显示解释", source: aminoAcids.find(x => x.family === value) || item }));
+        const families = ["非极性疏水", "极性不带电", "酸性（通常带负电）", "碱性（通常带正电）"];
+        return shuffle(families).map(value => ({ value, sub: "作答后显示结构标签与解释", source: aminoAcids.find(x => x.polarityClass === value) || item }));
       }
       const values = new Set([question.correct]);
       const pool = shuffle(aminoAcids.filter(x => x.one !== item.one));
@@ -1245,9 +1397,9 @@
     }
 
     function nextQuestion() {
-      const pool = getPool();
-      const item = sample(pool);
-      const question = buildQuestion(state.mode, item);
+      const entry = takeNextQuestionEntry();
+      const item = aminoAcids.find(candidate => candidate.one === entry.one) || getPool()[0];
+      const question = buildQuestion(entry.mode, item);
       state.currentQuestion = question;
       state.answered = false;
       els.promptSmall.textContent = question.promptSmall;
@@ -1346,12 +1498,154 @@
     }
     function closeMobileSheet() { closePhoneDrawer(); }
 
+    let infoCloseAction = null;
+    const tourSteps = [
+      {
+        title: "先选择训练模式",
+        text: "左侧可以选择名称、缩写、分类、拼写或配对训练。第一次建议从“混合随机”开始。",
+        target: () => els.modeGrid
+      },
+      {
+        title: "完成题目，再看解释",
+        text: "中间是主训练区。作答后才会显示完整卡片；也可以用“下一题”主动切换。",
+        target: () => $("practicePanel")
+      },
+      {
+        title: "需要查阅时打开学习资料",
+        text: "这里包含完整卡片、20 种氨基酸词库和错题专练。手机端入口位于底部。",
+        target: () => document.body.dataset.layout === "phone"
+          ? document.querySelector('.phone-dock [data-phone-open="right"]')
+          : $("rightDrawerToggle")
+      }
+    ];
+
+    function releaseNotesHTML() {
+      return RELEASE_NOTES.map(release => `
+        <section>
+          <p><span class="release-version">v${escapeHTML(release.version)}</span> <strong>${escapeHTML(release.date)}</strong></p>
+          <ul>${release.items.map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul>
+        </section>`).join("");
+    }
+
+    function showInfoModal({ eyebrow = "AA Academy", title, body, actionLabel = "知道了", onClose = null }) {
+      els.infoModalEyebrow.textContent = eyebrow;
+      els.infoModalTitle.textContent = title;
+      els.infoModalBody.innerHTML = body;
+      $("infoModalClose").textContent = actionLabel;
+      infoCloseAction = onClose;
+      els.infoModal.classList.remove("hidden");
+      setTimeout(() => $("infoModalClose").focus(), 20);
+    }
+
+    function closeInfoModal() {
+      els.infoModal.classList.add("hidden");
+      const action = infoCloseAction;
+      infoCloseAction = null;
+      if (action) action();
+    }
+
+    function showReleaseNotes(manual = true) {
+      showInfoModal({
+        eyebrow: `Version ${APP_VERSION}`,
+        title: manual ? "更新日志" : "本次更新",
+        body: releaseNotesHTML(),
+        actionLabel: manual ? "关闭" : "开始练习",
+        onClose: manual ? null : () => {
+          state.lastSeenVersion = APP_VERSION;
+          saveProgress();
+        }
+      });
+    }
+
+    function showWelcome() {
+      showInfoModal({
+        eyebrow: `Welcome · v${APP_VERSION}`,
+        title: "欢迎来到 AA Academy",
+        body: `<p>这是一个用于主动回忆的氨基酸训练器。先完成三步指导，再开始第一轮练习。</p>${releaseNotesHTML()}`,
+        actionLabel: "开始 30 秒指导",
+        onClose: () => {
+          state.lastSeenVersion = APP_VERSION;
+          saveProgress();
+          startTour();
+        }
+      });
+    }
+
+    function clearTourTarget() {
+      document.querySelectorAll(".tour-target").forEach(target => target.classList.remove("tour-target"));
+    }
+
+    function positionTourPopover(target) {
+      const rect = target.getBoundingClientRect();
+      const popover = els.tourPopover;
+      const margin = 14;
+      const width = Math.min(340, window.innerWidth - margin * 2);
+      popover.style.width = `${width}px`;
+      const left = Math.min(window.innerWidth - width - margin, Math.max(margin, rect.left));
+      const estimatedHeight = 230;
+      const below = rect.bottom + margin;
+      const top = below + estimatedHeight <= window.innerHeight
+        ? below
+        : Math.max(margin, rect.top - estimatedHeight - margin);
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+    }
+
+    function renderTourStep() {
+      clearTourTarget();
+      const step = tourSteps[state.tourStep];
+      if (!step) return finishTour();
+
+      if (document.body.dataset.layout === "phone") {
+        if (state.tourStep === 0) openPhoneDrawer("left");
+        else closePhoneDrawer();
+      } else if (state.tourStep === 0) {
+        document.body.classList.remove("drawer-left-closed");
+      }
+
+      const target = step.target();
+      if (!target) return finishTour();
+      target.classList.add("tour-target");
+      els.tourProgress.textContent = `${state.tourStep + 1} / ${tourSteps.length}`;
+      els.tourTitle.textContent = step.title;
+      els.tourText.textContent = step.text;
+      $("tourNext").textContent = state.tourStep === tourSteps.length - 1 ? "完成" : "下一步";
+      els.tourLayer.classList.remove("hidden");
+      requestAnimationFrame(() => positionTourPopover(target));
+    }
+
+    function startTour() {
+      closeInfoModal();
+      state.tourStep = 0;
+      renderTourStep();
+    }
+
+    function finishTour() {
+      clearTourTarget();
+      els.tourLayer.classList.add("hidden");
+      state.tourStep = -1;
+      state.onboardingCompleted = true;
+      closePhoneDrawer();
+      saveProgress();
+      showToast("指导完成，开始练习", "ok");
+    }
+
+    function checkVersionNotice() {
+      if (!state.layoutChosen || !state.hasSavedProgress) return;
+      if (state.lastSeenVersion !== APP_VERSION) showReleaseNotes(false);
+    }
+
     function saveProgress() {
       const data = {
         version: 2,
         done: state.done, correct: state.correct, streak: state.streak,
         wrong: state.wrong.map(item => item.one), wrongLog: state.wrongLog,
         layoutChosen: state.layoutChosen,
+        onboardingCompleted: state.onboardingCompleted,
+        lastSeenVersion: state.lastSeenVersion,
+        questionQueue: state.questionQueue,
+        queueIndex: state.queueIndex,
+        queueSignature: state.queueSignature,
         settings: {
           limit: els.questionLimit.value, autoNext: els.autoNext.value, showStructure: els.showStructure.value,
           theme: els.themeSelect.value, layout: els.layoutMode.value, family: els.familyFilter.value, focusBank: els.focusBank.value
@@ -1364,10 +1658,19 @@
         const raw = localStorage.getItem("aa_academy_v2");
         if (!raw) return;
         const data = JSON.parse(raw);
+        state.hasSavedProgress = true;
         state.done = data.done || 0; state.correct = data.correct || 0; state.streak = data.streak || 0;
         state.wrong = (data.wrong || []).map(one => aminoAcids.find(item => item.one === one)).filter(Boolean);
         state.wrongLog = data.wrongLog || [];
         state.layoutChosen = Boolean(data.layoutChosen);
+        state.onboardingCompleted = data.onboardingCompleted !== false;
+        state.lastSeenVersion = data.lastSeenVersion || "";
+        const validModes = new Set(modes.map(mode => mode.id).concat(mixedQuestionModes));
+        state.questionQueue = Array.isArray(data.questionQueue)
+          ? data.questionQueue.filter(entry => aminoAcids.some(item => item.one === entry.one) && validModes.has(entry.mode))
+          : [];
+        state.queueIndex = Math.min(Number(data.queueIndex) || 0, state.questionQueue.length);
+        state.queueSignature = data.queueSignature || "";
         if (data.settings) {
           els.questionLimit.value = data.settings.limit || "20";
           els.autoNext.value = data.settings.autoNext || "on";
@@ -1382,7 +1685,7 @@
         }
       } catch (error) { console.warn(error); }
     }
-    function resetRound() { state.done = 0; state.correct = 0; state.streak = 0; state.answered = false; updateStats(); saveProgress(); nextQuestion(); showToast("本轮已重置", "ok"); }
+    function resetRound() { state.done = 0; state.correct = 0; state.streak = 0; state.answered = false; invalidateQuestionQueue(); updateStats(); saveProgress(); nextQuestion(); showToast("本轮已重置", "ok"); }
     function speakCurrent() {
       if (!("speechSynthesis" in window)) { showToast("当前浏览器不支持语音朗读", "bad"); return; }
       window.speechSynthesis.cancel();
@@ -1397,7 +1700,13 @@
 
     function bindEvents() {
       document.querySelectorAll("[data-pick-layout]").forEach(btn => {
-        btn.addEventListener("click", () => { applyLayout(btn.dataset.pickLayout, true); els.entryModal.classList.add("hidden"); showToast(btn.dataset.pickLayout === "phone" ? "已进入手机模式" : "已进入电脑模式", "ok"); });
+        btn.addEventListener("click", () => {
+          const firstVisit = !state.hasSavedProgress;
+          applyLayout(btn.dataset.pickLayout, true);
+          els.entryModal.classList.add("hidden");
+          showToast(btn.dataset.pickLayout === "phone" ? "已进入手机模式" : "已进入电脑模式", "ok");
+          if (firstVisit) showWelcome();
+        });
       });
       $("leftDrawerToggle").addEventListener("click", () => { document.body.classList.toggle("drawer-left-closed"); });
       $("rightDrawerToggle").addEventListener("click", () => { document.body.classList.toggle("drawer-right-closed"); });
@@ -1410,7 +1719,7 @@
       $("revealBtn").addEventListener("click", () => { setCurrent(state.current, state.currentQuestion, true); els.flashCard.classList.add("flipped"); syncFlashHeight(); });
       $("markBtn").addEventListener("click", () => { addWrong(state.current, { mode: state.currentQuestion?.actual || state.mode, prompt: "手动加入", chosen: "手动", correct: state.current.en }); renderWrongList(); saveProgress(); showToast(`${state.current.en} 已加入错题`, "ok"); });
       $("speakBtn").addEventListener("click", speakCurrent);
-      $("shuffleMode").addEventListener("click", () => { state.mode = sample(modes).id; renderModeButtons(); nextQuestion(); });
+      $("shuffleMode").addEventListener("click", () => { state.mode = sample(modes).id; invalidateQuestionQueue(); renderModeButtons(); nextQuestion(); });
       $("resetBtn").addEventListener("click", resetRound);
       $("saveSettingsBtn").addEventListener("click", () => {
         state.limit = Number(els.questionLimit.value);
@@ -1420,19 +1729,27 @@
         updateStats();
         showToast("设置已保存", "ok");
       });
-      $("clearWrongBtn").addEventListener("click", () => { state.wrong = []; state.wrongLog = []; state.wrongOnly = false; renderWrongList(); saveProgress(); showToast("错题本已清空", "ok"); });
+      $("clearWrongBtn").addEventListener("click", () => { state.wrong = []; state.wrongLog = []; state.wrongOnly = false; invalidateQuestionQueue(); renderWrongList(); saveProgress(); showToast("错题本已清空", "ok"); });
       $("wrongModeBtn").addEventListener("click", () => {
         if (!state.wrong.length) { showToast("错题本为空，先练一轮", "bad"); return; }
-        state.wrongOnly = true; state.mode = "mixed"; renderModeButtons(); closePhoneDrawer(); nextQuestion(); showToast("已进入错题专练", "ok");
+        state.wrongOnly = true; state.mode = "mixed"; invalidateQuestionQueue(); renderModeButtons(); closePhoneDrawer(); nextQuestion(); showToast("已进入错题专练", "ok");
       });
       els.search.addEventListener("input", renderBank);
-      els.familyFilter.addEventListener("change", () => { renderBank(); nextQuestion(); saveProgress(); });
+      els.familyFilter.addEventListener("change", () => { invalidateQuestionQueue(); renderBank(); nextQuestion(); saveProgress(); });
       els.questionLimit.addEventListener("change", () => { state.limit = Number(els.questionLimit.value); updateStats(); saveProgress(); });
       els.themeSelect.addEventListener("change", () => { document.body.dataset.theme = els.themeSelect.value; saveProgress(); });
       els.layoutMode.addEventListener("change", () => { applyLayout(els.layoutMode.value, true); setCurrent(state.current, state.currentQuestion, state.answered); });
       els.showStructure.addEventListener("change", () => { setCurrent(state.current, state.currentQuestion, state.answered); saveProgress(); });
       els.autoNext.addEventListener("change", saveProgress);
       els.focusBank.addEventListener("change", saveProgress);
+      $("replayGuideBtn").addEventListener("click", startTour);
+      $("releaseNotesBtn").addEventListener("click", () => showReleaseNotes(true));
+      $("infoModalClose").addEventListener("click", closeInfoModal);
+      $("tourSkip").addEventListener("click", finishTour);
+      $("tourNext").addEventListener("click", () => {
+        if (state.tourStep >= tourSteps.length - 1) finishTour();
+        else { state.tourStep += 1; renderTourStep(); }
+      });
       document.querySelectorAll("[data-phone-open]").forEach(btn => btn.addEventListener("click", () => openPhoneDrawer(btn.dataset.phoneOpen)));
       document.querySelectorAll("[data-phone-close]").forEach(btn => btn.addEventListener("click", closePhoneDrawer));
       document.querySelectorAll(".bank-drawer").forEach(drawer => {
@@ -1443,10 +1760,17 @@
         });
       });
       $("drawerScrim").addEventListener("click", closePhoneDrawer);
-      window.addEventListener("resize", syncFlashHeight);
+      window.addEventListener("resize", () => {
+        syncFlashHeight();
+        if (state.tourStep >= 0) renderTourStep();
+      });
       document.addEventListener("keydown", (e) => {
         if (isTypingTarget(e.target)) return;
-        if (e.key === "Escape") closePhoneDrawer();
+        if (e.key === "Escape") {
+          if (!els.infoModal.classList.contains("hidden")) closeInfoModal();
+          else if (state.tourStep >= 0) finishTour();
+          else closePhoneDrawer();
+        }
         if (e.key === " ") { e.preventDefault(); els.flashCard.classList.toggle("flipped"); syncFlashHeight(); }
         if (e.key === "n" || e.key === "N") nextQuestion();
         if (["1","2","3","4","5","6"].includes(e.key)) {
@@ -1460,6 +1784,7 @@
     function init() {
       loadProgress();
       renderModeButtons(); renderBank(); renderWrongList(); updateStats(); bindEvents(); nextQuestion(); openEntryIfNeeded();
+      checkVersionNotice();
       setTimeout(syncFlashHeight, 120);
     }
     init();
