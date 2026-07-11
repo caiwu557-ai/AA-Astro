@@ -63,7 +63,7 @@
     }
     button, input, select { font: inherit; }
     button { color: inherit; }
-    .app { position: relative; z-index: 1; width: min(100%, 1640px); margin: 0 auto; padding: 14px; }
+    .app { position: relative; z-index: 1; width: min(100%, 1640px); margin: 0 auto; padding: 10px; }
 
     .entry-modal {
       position: fixed;
@@ -100,24 +100,39 @@
       box-shadow: 14px 14px 0 var(--shadow);
       margin-bottom: var(--line);
     }
-    .top-cell { background: var(--panel); padding: 12px 14px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .top-cell { background: var(--panel); padding: 9px 12px; display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-line { justify-content: space-between; }
     .brand-mark {
-      width: 48px; height: 48px; display: grid; place-items: center;
+      width: 42px; height: 42px; display: grid; place-items: center;
       background: var(--red); color: #fffaf0; border: 4px solid var(--ink);
       font-weight: 1000; font-size: 20px; letter-spacing: -0.09em; transform: rotate(-2deg);
       flex: 0 0 auto;
     }
     .brand-text { min-width: 0; }
-    .brand-text b { display: block; font-size: 22px; line-height: .98; letter-spacing: -0.055em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-text span { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; font-weight: 850; margin-top: 4px; }
+    .brand-text b { display: block; font-size: 20px; line-height: .98; letter-spacing: -0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-text span { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; font-weight: 850; margin-top: 3px; }
     .stat-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .top-actions { flex: 0 0 auto; }
+    .card-top-cell { align-items: center; justify-content: center; min-width: auto; width: 140px; }
+    .card-top-cell .nav-trigger { width: 100%; min-width: 118px; }
+    .card-stats { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-stats .mini-stat { flex: 1 1 0; min-width: 0; }
     .mini-stat { border: 3px solid var(--ink); background: var(--white); padding: 6px 8px; min-width: 78px; }
     .mini-stat b { display: block; font-size: 19px; line-height: 1; letter-spacing: -0.04em; }
     .mini-stat span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 950; text-transform: uppercase; }
     .nav-trigger { min-width: 142px; text-align: left; line-height: 1.05; }
     .nav-trigger strong { display: block; font-size: 14px; }
     .nav-trigger small { display: block; margin-top: 4px; font-size: 9px; opacity: .82; white-space: nowrap; }
+    .top-search { position: relative; flex: 1 1 360px; min-width: 240px; max-width: 620px; display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; }
+    .top-search input, .top-search select { min-height: 38px; border-width: 3px; }
+    .top-bank-results {
+      position: absolute; left: 0; top: calc(100% + 8px); z-index: 40;
+      width: min(560px, calc(100vw - 32px));
+      max-height: min(46vh, 430px); overflow: auto; padding: 10px;
+      border: var(--line) solid var(--ink); background: var(--panel); box-shadow: 10px 10px 0 var(--shadow);
+      display: none; gap: 8px;
+    }
+    .top-search:focus-within .top-bank-results, .top-bank-results:hover { display: grid; }
 
     .workspace {
       display: grid;
@@ -135,7 +150,7 @@
     .drawer { min-width: 0; overflow: hidden; background: var(--ink); display: grid; }
     body.drawer-left-closed .left-drawer, body.drawer-right-closed .right-drawer { visibility: hidden; }
     .panel-stack { display: grid; gap: var(--line); align-content: start; background: var(--ink); min-width: 0; }
-    .panel { background: var(--panel); padding: 16px; min-width: 0; }
+    .panel { background: var(--panel); padding: 14px; min-width: 0; }
     .center { background: var(--panel); min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--line); }
 
     .focus-hero {
@@ -154,6 +169,9 @@
 
     .practice-panel { padding: 20px; display: grid; grid-template-rows: auto auto minmax(260px, 1fr) auto; gap: 14px; align-content: start; }
     .q-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .practice-head { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; align-items: start; }
+    .practice-head .card-stats { padding-right: 88px; }
+    .practice-head .mini-stat { min-width: 78px; }
     .prompt {
       position: relative; overflow: hidden; min-height: 132px;
       border: var(--line) solid var(--ink); background: var(--white); padding: 20px;
@@ -161,11 +179,11 @@
     }
     .prompt::after { content: ""; position: absolute; right: 0; top: 0; width: 78px; height: 78px; background: var(--blue); border-left: var(--line) solid var(--ink); border-bottom: var(--line) solid var(--ink); }
     .prompt small { position: relative; z-index: 1; color: var(--muted); font-size: 12px; font-weight: 950; letter-spacing: .12em; text-transform: uppercase; }
-    .prompt h3 { position: relative; z-index: 1; margin: 0; max-width: calc(100% - 92px); font-size: clamp(30px, 4.5vw, 58px); line-height: 1.02; letter-spacing: -0.045em; overflow-wrap: anywhere; }
+    .prompt h3 { position: relative; z-index: 1; margin: 0; max-width: calc(100% - 92px); font-size: clamp(26px, 3.4vw, 46px); line-height: 1.04; letter-spacing: -0.025em; overflow-wrap: anywhere; }
     .answer-area { display: grid; align-content: start; gap: 12px; }
-    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; }
-    .answer-btn { min-height: 112px; padding: 16px; text-align: left; display: grid; align-content: center; gap: 10px; font-weight: 950; position: relative; overflow: hidden; }
-    .answer-btn b { position: relative; z-index: 1; font-size: clamp(21px, 2.2vw, 32px); line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+    .answers { display: grid; grid-template-columns: 1fr; gap: 12px; align-content: start; }
+    .answer-btn { min-height: 74px; padding: 14px 18px; text-align: left; display: grid; align-content: center; gap: 8px; font-weight: 950; position: relative; overflow: hidden; }
+    .answer-btn b { position: relative; z-index: 1; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.08; letter-spacing: -0.02em; overflow-wrap: anywhere; }
     .answer-btn small { position: relative; z-index: 1; display: none; color: var(--muted); font-weight: 850; line-height: 1.55; }
     .answer-btn.revealed small { display: block; }
     .answer-btn.correct { background: var(--soft-green); animation: pop 480ms cubic-bezier(.2,.8,.2,1); }
@@ -204,6 +222,8 @@
 
     .search-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
     .bank-list { overflow: auto; display: grid; gap: 8px; padding-right: 4px; max-height: min(52vh, 620px); align-content: start; }
+    .top-bank-results.bank-list { display: none; max-height: min(46vh, 430px); }
+    .top-search:focus-within .top-bank-results.bank-list, .top-bank-results.bank-list:hover { display: grid; }
     .bank-card { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px; }
     .letter { width: 42px; height: 42px; display: grid; place-items: center; border: 4px solid var(--ink); background: var(--yellow); font-size: 25px; font-weight: 1000; letter-spacing: -0.1em; }
     .bank-card strong { display: block; font-size: 15px; line-height: 1.18; overflow-wrap: anywhere; }
@@ -211,30 +231,41 @@
     .bank-tags { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 
     .profile-panel { overflow: visible; }
+    .fixed-profile { padding: 16px; display: grid; gap: 12px; border-bottom: var(--line) solid var(--ink); }
+    .right-drawer .fixed-profile { border-bottom: 0; }
     .flash-card { width: 100%; min-height: 340px; position: relative; perspective: 1200px; transition: height 360ms cubic-bezier(.2,.8,.2,1), min-height 360ms cubic-bezier(.2,.8,.2,1); }
     .flash-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 680ms cubic-bezier(.2,.8,.2,1); }
     .flash-card.flipped .flash-inner { transform: rotateY(180deg); }
     .face {
-      position: absolute; top: 0; left: 0; width: 100%; min-height: 100%;
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; min-height: 0;
       backface-visibility: hidden; border: var(--line) solid var(--ink); background: var(--white); box-shadow: 10px 10px 0 var(--shadow);
-      display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 16px; padding: 18px; overflow: auto;
+      display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 16px; padding: 18px; overflow: hidden;
     }
     .face::after { content: ""; position: absolute; right: 0; top: 0; width: 66px; height: 66px; background: var(--red); border-left: var(--line) solid var(--ink); border-bottom: var(--line) solid var(--ink); }
     .face.back { transform: rotateY(180deg); background: #fff4c4; }
     [data-theme="dark"] .face.back { background: #25210f; }
+    .right-drawer .face { border: var(--line) solid var(--ink); box-shadow: none; background: var(--panel); }
+    .right-drawer .face.back { background: #fff4c4; }
+    .right-drawer .name-line strong { font-size: clamp(20px, 1.85vw, 30px); }
     .face-head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-right: 74px; min-height: 58px; font-weight: 950; }
     .face-head small { color: var(--muted); line-height: 1.35; text-align: right; max-width: 142px; }
     .big-letter { position: relative; z-index: 1; align-self: center; text-align: center; font-size: clamp(82px, 12vw, 148px); line-height: .82; font-weight: 1000; letter-spacing: -0.08em; }
     .name-line { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-top: 5px solid var(--ink); padding-top: 12px; }
     .name-line strong { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.05; letter-spacing: -0.04em; overflow-wrap: anywhere; }
     .name-line span { color: var(--muted); font-weight: 950; text-align: right; line-height: 1.35; }
-    .details { position: relative; z-index: 1; display: grid; gap: 12px; align-content: start; }
-    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .detail { min-height: 94px; border: 4px solid var(--ink); background: var(--white); padding: 12px; overflow: hidden; }
+    .details { position: relative; z-index: 1; min-height: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+    .card-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .card-tab { min-height: 32px; padding: 4px 6px; border: 4px solid var(--ink); background: var(--white); font-weight: 950; cursor: pointer; box-shadow: 4px 4px 0 var(--shadow); }
+    .card-tab.active { background: var(--yellow); }
+    .detail-panes, .detail-pane { min-height: 0; overflow: hidden; }
+    .detail-pane { display: none; height: 100%; align-content: start; gap: 10px; }
+    .detail-pane.active { display: grid; }
+    .detail-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .detail { min-height: 58px; border: 4px solid var(--ink); background: var(--white); padding: 10px; overflow: hidden; }
     .detail span { display: block; color: var(--muted); font-size: 10px; font-weight: 950; letter-spacing: .08em; text-transform: uppercase; }
-    .detail b { display: block; margin-top: 7px; font-size: clamp(18px, 1.8vw, 26px); line-height: 1.14; letter-spacing: -0.025em; overflow-wrap: anywhere; }
-    .structure-box { min-height: 176px; border: 4px solid var(--ink); background: var(--white); padding: 10px; display: grid; place-items: center; overflow: hidden; }
-    .structure-img { display: block; width: 100%; height: 154px; object-fit: contain; background: #fffaf0; }
+    .detail b { display: block; margin-top: 6px; font-size: clamp(17px, 1.45vw, 24px); line-height: 1.12; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+    .structure-box { min-height: 0; height: 100%; border: 4px solid var(--ink); background: var(--white); padding: 8px; display: grid; place-items: center; overflow: hidden; }
+    .structure-img { display: block; width: 100%; height: 100%; max-height: 260px; object-fit: contain; background: #fffaf0; }
     .essential-pill { display: inline-flex; width: fit-content; margin-top: 8px; border: 3px solid var(--ink); background: var(--paper); padding: 3px 7px; font-style: normal; font-size: 11px; font-weight: 950; line-height: 1.2; letter-spacing: .04em; }
     .essential-pill.essential { background: var(--soft-green); }
 
@@ -256,7 +287,7 @@
     .btn { min-height: 42px; padding: 8px 12px; font-weight: 950; }
     .btn.primary { background: var(--red); color: #fffaf0; } .btn.blue { background: var(--blue); color: #fffaf0; } .btn.yellow { background: var(--yellow); color: #111; }
     .btn.small { min-height: 34px; padding: 5px 9px; font-size: 12px; box-shadow: 4px 4px 0 var(--shadow); }
-    input, select { min-height: 42px; width: 100%; border: 4px solid var(--ink); background: var(--white); color: var(--ink); padding: 8px 10px; font-weight: 820; outline: none; box-shadow: inset 3px 3px 0 rgba(16,16,16,.08); }
+    input, select { min-height: 40px; width: 100%; border: 4px solid var(--ink); background: var(--white); color: var(--ink); padding: 7px 10px; font-weight: 820; outline: none; box-shadow: inset 3px 3px 0 rgba(16,16,16,.08); }
     input:focus, select:focus, button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
     .tag { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; border: 3px solid var(--ink); background: var(--paper); padding: 4px 7px; font-size: 11px; font-weight: 950; line-height: 1.2; }
     .tag.nonpolar { background: #f5d65e; } .tag.polar { background: #d7f0da; } .tag.acidic { background: #ffd6cd; } .tag.basic { background: #d9e6ff; } .tag.aromatic { background: #e4d8ff; } .tag.sulfur { background: #fff0a8; } .tag.essential { background: var(--soft-green); }
@@ -266,6 +297,9 @@
     .drawer-scrim { display: none; }
     .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(120px); z-index: 120; max-width: min(90vw, 560px); border: var(--line) solid var(--ink); background: var(--white); padding: 14px 18px; box-shadow: 12px 12px 0 var(--shadow); font-weight: 950; transition: transform 360ms cubic-bezier(.2,.8,.2,1); }
     .toast.show { transform: translateX(-50%) translateY(0); } .toast.ok { background: var(--soft-green); } .toast.bad { background: var(--soft-red); }
+    .history-list { display: grid; gap: 10px; }
+    .history-item { border: 4px solid var(--ink); background: var(--white); padding: 10px 12px; font-weight: 860; }
+    .history-item small { display: block; margin-top: 4px; color: var(--muted); font-weight: 820; }
     .help-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .help-actions .btn { min-height: 52px; }
     .info-modal { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; padding: 18px; background: rgba(16,16,16,.62); }
@@ -295,11 +329,30 @@
     }
     body[data-layout="desktop"] .workspace { min-height: 0; height: 100%; overflow: hidden; }
     body[data-layout="desktop"] .drawer { min-height: 0; overflow: hidden; }
-    body[data-layout="desktop"] .panel-stack { height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; align-content: start; }
+    body[data-layout="desktop"] .panel-stack { height: 100%; min-height: 0; overflow: hidden; align-content: start; }
+    body[data-layout="desktop"] .left-drawer .panel-stack { overflow-y: auto; overflow-x: hidden; }
+    body[data-layout="desktop"] .left-drawer .panel-stack { gap: 4px; }
+    body[data-layout="desktop"] .left-drawer .panel { padding: 8px 12px; }
+    body[data-layout="desktop"] .left-drawer .panel-title { margin-bottom: 6px; font-size: 11px; }
+    body[data-layout="desktop"] .left-drawer .mode-grid { gap: 4px; }
+    body[data-layout="desktop"] .left-drawer .mode-btn { min-height: 34px; padding: 5px 10px; }
+    body[data-layout="desktop"] .left-drawer .mode-btn span:last-child { font-size: 11px; }
+    body[data-layout="desktop"] .left-drawer .setting-grid { gap: 4px; }
+    body[data-layout="desktop"] .left-drawer .setting { grid-template-columns: 86px minmax(0, 1fr); gap: 8px; }
+    body[data-layout="desktop"] .left-drawer input,
+    body[data-layout="desktop"] .left-drawer select { min-height: 30px; border-width: 3px; padding: 4px 8px; }
+    body[data-layout="desktop"] .left-drawer .practice-note-panel { padding: 6px 12px; }
+    body[data-layout="desktop"] .left-drawer .practice-note-panel .panel-title,
+    body[data-layout="desktop"] .left-drawer .practice-note { display: none; }
+    body[data-layout="desktop"] .left-drawer .help-actions { grid-template-columns: 1fr 1fr; gap: 4px; }
+    body[data-layout="desktop"] .left-drawer .help-actions .btn { min-height: 30px; padding: 4px 8px; font-size: 12px; }
     body[data-layout="desktop"] .right-drawer { background: var(--panel); }
     body[data-layout="desktop"] .right-drawer .panel-stack {
       display: flex; flex-direction: column; overflow: hidden;
       gap: 0; background: var(--panel);
+    }
+    body[data-layout="desktop"] .right-drawer .fixed-profile {
+      flex: 1 1 auto; min-height: 0; overflow: hidden; grid-template-rows: auto minmax(0, 1fr);
     }
     body[data-layout="desktop"] .right-drawer .bank-drawer {
       flex: 0 0 auto; min-height: 0; border-bottom: var(--line) solid var(--ink);
@@ -314,13 +367,31 @@
     body[data-layout="desktop"] .center { min-height: 0; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
     body[data-layout="desktop"] .focus-hero { display: none; }
     body[data-layout="desktop"] .practice-panel {
-      min-height: 0; overflow: hidden; padding: 16px; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px;
+      min-height: 0; overflow: hidden; padding: 14px; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px;
     }
-    body[data-layout="desktop"] .prompt { min-height: 112px; }
-    body[data-layout="desktop"] .prompt h3 { font-size: clamp(30px, 3.4vw, 46px); }
-    body[data-layout="desktop"] .answer-area { min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 10px 8px 2px; align-content: start; }
-    body[data-layout="desktop"] .answer-btn { min-height: 96px; }
-    body[data-layout="desktop"] .flash-card { min-height: 340px; max-height: 520px; }
+    body[data-layout="desktop"] .prompt { min-height: 104px; padding: 16px 18px; }
+    body[data-layout="desktop"] .prompt h3 { font-size: clamp(25px, 2.6vw, 36px); }
+    body[data-layout="desktop"] .answer-area { min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 8px 0 0; align-content: start; }
+    body[data-layout="desktop"] .answers { gap: 10px; }
+    body[data-layout="desktop"] .answer-btn { min-height: 82px; padding: 12px 16px; }
+    body[data-layout="desktop"] .answer-btn b { font-size: clamp(20px, 1.75vw, 26px); }
+    body[data-layout="desktop"] .type-row input,
+    body[data-layout="desktop"] .type-row .btn,
+    body[data-layout="desktop"] .feedback { min-height: 48px; }
+    body[data-layout="desktop"] .match-grid { gap: 8px; }
+    body[data-layout="desktop"] .match-card { min-height: 64px; padding: 10px; }
+    body[data-layout="desktop"] .action-row { gap: 10px; }
+    body[data-layout="desktop"] .controls { gap: 8px; }
+    body[data-layout="desktop"] .controls .btn { min-height: 38px; padding: 7px 10px; }
+    body[data-layout="desktop"] .progress { height: 22px; }
+    body[data-layout="desktop"] .right-drawer .flash-card { height: 100%; min-height: 0; max-height: none; }
+    body[data-layout="desktop"] .right-drawer .fixed-profile { padding: 12px; gap: 10px; }
+    body[data-layout="desktop"] .right-drawer .panel-title { margin-bottom: 6px; }
+    body[data-layout="desktop"] .right-drawer .face { gap: 12px; padding: 14px; }
+    body[data-layout="desktop"] .right-drawer .face-head { min-height: 48px; padding-right: 70px; }
+    body[data-layout="desktop"] .right-drawer .big-letter { font-size: clamp(76px, 10vw, 128px); }
+    body[data-layout="desktop"] .right-drawer .name-line { padding-top: 10px; }
+    body[data-layout="desktop"] .right-drawer .detail-grid { grid-template-columns: 1fr; }
 
     body[data-layout="phone"] { overflow: hidden; }
     body[data-layout="phone"] .app {
@@ -337,6 +408,7 @@
     body[data-layout="phone"] .brand-mark { width: 42px; height: 42px; font-size: 18px; }
     body[data-layout="phone"] .brand-text b { font-size: 18px; }
     body[data-layout="phone"] .brand-text span { font-size: 11px; }
+    body[data-layout="phone"] .top-search { display: none; }
     body[data-layout="phone"] .stat-strip { width: 100%; gap: 6px; justify-content: flex-start; }
     body[data-layout="phone"] .mini-stat { min-width: 54px; padding: 5px 6px; border-width: 3px; flex: 1 1 0; }
     body[data-layout="phone"] .mini-stat b { font-size: 16px; }
@@ -353,6 +425,8 @@
       grid-template-rows: auto auto minmax(0, 1fr) auto;
       gap: 10px; overflow: auto; align-content: stretch;
     }
+    body[data-layout="phone"] .practice-head { grid-template-columns: 1fr; gap: 8px; }
+    body[data-layout="phone"] .practice-head .card-stats { padding-right: 0; }
     body[data-layout="phone"] .q-meta { gap: 6px; }
     body[data-layout="phone"] .prompt { min-height: 106px; padding: 14px; }
     body[data-layout="phone"] .prompt::after { width: 60px; height: 60px; }
@@ -430,6 +504,7 @@
     @media (max-width: 1180px) {
       body[data-layout="desktop"] .workspace { grid-template-columns: 300px minmax(0,1fr); }
       body[data-layout="desktop"] .right-drawer { display: none; }
+      body[data-layout="desktop"] .card-top-cell { display: none; }
       body[data-layout="desktop"] .focus-hero { grid-template-columns: 1fr; }
       body[data-layout="desktop"] .hero-art { display: none; }
     }
@@ -474,14 +549,26 @@
             <span>英文名 · 中文名 · 缩写 · 分类 · 结构式</span>
           </div>
         </div>
-        <div class="stat-strip" aria-label="学习统计">
-          <div class="mini-stat"><b id="doneStat">0</b><span>Done</span></div>
-          <div class="mini-stat"><b id="accStat">0%</b><span>Accuracy</span></div>
-          <div class="mini-stat"><b id="streakStat">0</b><span>Streak</span></div>
+        <div class="top-search" role="search">
+          <input id="searchInput" type="search" placeholder="搜索：甘氨酸 / Glycine / Gly / G / 酸性" />
+          <select id="familyFilter" aria-label="分类筛选">
+            <option value="all">全部分类</option>
+            <option value="非极性脂肪族">非极性脂肪族</option>
+            <option value="芳香族">芳香族</option>
+            <option value="极性不带电">极性不带电</option>
+            <option value="酸性">酸性</option>
+            <option value="碱性">碱性</option>
+            <option value="含硫">含硫特征</option>
+          </select>
+          <div class="top-bank-results bank-list" id="bankList"></div>
+        </div>
+        <div class="stat-strip top-actions" aria-label="学习操作">
+          <button class="btn small" id="historyBtn">历史战绩</button>
+          <button class="btn small yellow" id="wrongBookBtn">错题库</button>
         </div>
       </div>
-      <div class="top-cell drawer-toggle-cell" style="justify-content:flex-end;">
-        <button class="btn small blue nav-trigger" id="rightDrawerToggle" aria-pressed="false"><strong>学习资料</strong><small>卡片 · 词库 · 错题</small></button>
+      <div class="top-cell drawer-toggle-cell card-top-cell">
+        <button class="btn small blue nav-trigger" id="rightDrawerToggle" aria-pressed="false"><strong>卡片</strong><small>翻面 · 结构式</small></button>
       </div>
     </header>
 
@@ -513,6 +600,8 @@
             <div class="help-actions">
               <button class="btn yellow" id="replayGuideBtn">首次使用指导</button>
               <button class="btn blue" id="releaseNotesBtn">更新日志</button>
+              <button class="btn" id="historySettingsBtn">历史战绩</button>
+              <button class="btn" id="wrongSettingsBtn">错题库</button>
             </div>
           </section>
         </div>
@@ -527,7 +616,14 @@
           <div class="hero-art" aria-hidden="true"><div class="tile red"></div><div class="tile paper"></div><div class="tile blue"></div><div class="tile yellow"></div></div>
         </section>
         <section class="practice-panel" id="practicePanel">
-          <div class="q-meta" id="qMeta"></div>
+          <div class="practice-head">
+            <div class="q-meta" id="qMeta"></div>
+            <div class="card-stats" aria-label="学习统计">
+              <div class="mini-stat"><b id="doneStat">0</b><span>Done</span></div>
+              <div class="mini-stat"><b id="accStat">0%</b><span>Accuracy</span></div>
+              <div class="mini-stat"><b id="streakStat">0</b><span>Streak</span></div>
+            </div>
+          </div>
           <div class="prompt">
             <small id="promptSmall">English to Chinese</small>
             <h3 id="promptText">Alanine 对应哪个中文名？</h3>
@@ -539,7 +635,6 @@
             </div>
             <div class="controls">
               <button class="btn primary" id="nextBtn">下一题</button>
-              <button class="btn blue" id="flipBtn">翻面</button>
               <button class="btn" id="markBtn">加入错题</button>
               <button class="btn yellow" id="speakBtn">读英文</button>
               <button class="btn small" id="resetBtn">重置</button>
@@ -550,14 +645,12 @@
 
       <aside class="drawer right-drawer" id="rightDrawer" aria-label="Bank 抽屉">
         <div class="mobile-drawer-head">
-          <strong>学习资料</strong>
+          <strong>卡片</strong>
           <button class="btn small" data-phone-close>返回</button>
         </div>
         <div class="panel-stack" id="rightHome">
-          <details class="panel bank-drawer profile-panel" id="profilePanel" open>
-            <summary>Card</summary>
-            <div class="bank-drawer-body">
-              <div class="panel-title"><span>AA Profile</span><button class="btn small" id="revealBtn">显示解释</button></div>
+          <section class="panel fixed-profile profile-panel" id="profilePanel">
+              <div class="panel-title"><span>AA Profile</span><button class="btn small blue" id="revealBtn">翻面</button></div>
               <div class="flash-card" id="flashCard">
                 <div class="flash-inner">
                   <div class="face front" id="frontFace">
@@ -568,46 +661,34 @@
                   <div class="face back" id="backFace">
                     <div class="face-head"><span>Full Profile</span><small id="backHint">完整卡片</small></div>
                     <div class="details">
-                      <div class="detail-grid">
-                        <div class="detail"><span>English</span><b id="dEnglish">Alanine</b></div>
-                        <div class="detail"><span>中文</span><b id="dChinese">丙氨酸</b></div>
-                        <div class="detail"><span>3-letter / 1-letter</span><b id="dCode">Ala / A</b></div>
-                        <div class="detail"><span>Class / Need</span><b id="dFamily">非极性脂肪族</b><em class="essential-pill" id="dEssential">非必需 AA</em></div>
+                      <div class="card-tabs" role="tablist" aria-label="卡片信息切换">
+                        <button class="card-tab active" data-card-tab="basic" type="button">基础</button>
+                        <button class="card-tab" data-card-tab="structure" type="button">结构</button>
+                        <button class="card-tab" data-card-tab="memory" type="button">记忆</button>
                       </div>
-                      <div class="structure-box" id="structureBox"></div>
+                      <div class="detail-panes">
+                        <div class="detail-pane active" data-card-pane="basic">
+                          <div class="detail-grid">
+                            <div class="detail"><span>English</span><b id="dEnglish">Alanine</b></div>
+                            <div class="detail"><span>中文</span><b id="dChinese">丙氨酸</b></div>
+                            <div class="detail"><span>3-letter / 1-letter</span><b id="dCode">Ala / A</b></div>
+                            <div class="detail"><span>Class / Need</span><b id="dFamily">非极性疏水</b><em class="essential-pill" id="dEssential">非必需 AA</em></div>
+                          </div>
+                        </div>
+                        <div class="detail-pane" data-card-pane="structure">
+                          <div class="structure-box" id="structureBox"></div>
+                        </div>
+                        <div class="detail-pane" data-card-pane="memory">
+                          <div class="detail"><span>Memory Hook</span><b id="dMemoryDetail">Ala = A</b></div>
+                          <div class="detail"><span>Side-chain Note</span><b id="dNoteDetail">甲基侧链</b></div>
+                        </div>
+                      </div>
                     </div>
                     <div class="name-line"><strong id="dMemory">Ala = A</strong><span id="dNote">甲基侧链</span></div>
                   </div>
                 </div>
               </div>
-            </div>
-          </details>
-          <details class="panel bank-drawer bank-panel" id="bankPanel">
-            <summary>Word Bank <span id="bankCount">20 AA</span></summary>
-            <div class="bank-drawer-body">
-              <div class="search-row">
-                <input id="searchInput" type="search" placeholder="搜索：甘氨酸 / Glycine / Gly / G / 酸性" />
-                <select id="familyFilter">
-                  <option value="all">全部分类</option>
-                  <option value="非极性脂肪族">非极性脂肪族</option>
-                  <option value="芳香族">芳香族</option>
-                  <option value="极性不带电">极性不带电</option>
-                  <option value="酸性">酸性</option>
-                  <option value="碱性">碱性</option>
-                  <option value="含硫">含硫特征</option>
-                </select>
-              </div>
-              <div class="bank-list" id="bankList"></div>
-            </div>
-          </details>
-          <details class="panel bank-drawer wrong-panel" id="wrongPanel">
-            <summary>Wrong Items</summary>
-            <div class="bank-drawer-body">
-              <div class="panel-title"><span>Review</span><button class="btn small yellow" id="clearWrongBtn">清空</button></div>
-              <button class="btn blue" id="wrongModeBtn">错题专练</button>
-              <div class="wrong-list" id="wrongList"></div>
-            </div>
-          </details>
+          </section>
         </div>
       </aside>
     </div>
@@ -616,7 +697,7 @@
   <div class="drawer-scrim" id="drawerScrim" aria-hidden="true"></div>
   <nav class="phone-dock" aria-label="手机工具栏">
     <button data-phone-open="left">设置 / 帮助</button>
-    <button data-phone-open="right">学习资料</button>
+    <button data-phone-open="right">卡片</button>
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -644,8 +725,18 @@
   </div>
 
   <script>
-    const APP_VERSION = "1.1.0";
+    const APP_VERSION = "1.2.0";
     const RELEASE_NOTES = [
+      {
+        version: "1.2.0",
+        date: "2026-07-11",
+        items: [
+          "答题主区域固定在一屏内，减少做题时来回滚动",
+          "右侧卡片背面改为“基础 / 结构 / 记忆”三段切换",
+          "结构式继续支持在线查看，本地 SVG 加载失败时仍会尝试 PNG 兜底",
+          "优化桌面端卡片翻面表现，减少背面内容卡顿"
+        ]
+      },
       {
         version: "1.1.0",
         date: "2026-06-27",
@@ -653,7 +744,7 @@
           "同一轮训练不再重复出现相同题目",
           "分类题改为明确的侧链极性/电荷四分类",
           "新增首次使用指导、更新日志和版本通知",
-          "设置与学习资料入口更加醒目"
+          "设置、卡片、检索和错题入口更加醒目"
         ]
       }
     ];
@@ -1006,8 +1097,8 @@
       G: "非极性疏水", A: "非极性疏水", V: "非极性疏水", L: "非极性疏水", I: "非极性疏水",
       P: "非极性疏水", M: "非极性疏水", F: "非极性疏水", W: "非极性疏水",
       S: "极性不带电", T: "极性不带电", C: "极性不带电", N: "极性不带电", Q: "极性不带电", Y: "极性不带电",
-      D: "酸性（通常带负电）", E: "酸性（通常带负电）",
-      K: "碱性（通常带正电）", R: "碱性（通常带正电）", H: "碱性（通常带正电）"
+      D: "酸性", E: "酸性",
+      K: "碱性", R: "碱性", H: "碱性"
     };
     const structureByCode = {
       G: "脂肪族（最小侧链）", A: "非极性脂肪族", V: "非极性脂肪族", L: "非极性脂肪族", I: "非极性脂肪族",
@@ -1050,6 +1141,8 @@
       onboardingCompleted: false,
       lastSeenVersion: "",
       hasSavedProgress: false,
+      history: [],
+      roundCompleteAt: 0,
       questionQueue: [],
       queueIndex: 0,
       queueSignature: "",
@@ -1061,7 +1154,7 @@
       entryModal: $("entryModal"),
       modeGrid: $("modeGrid"), bankList: $("bankList"), bankCount: $("bankCount"), search: $("searchInput"), familyFilter: $("familyFilter"),
       qMeta: $("qMeta"), flashCard: $("flashCard"), frontFace: $("frontFace"), backFace: $("backFace"), cardLetter: $("cardLetter"), cardMain: $("cardMain"), cardSub: $("cardSub"),
-      dEnglish: $("dEnglish"), dChinese: $("dChinese"), dCode: $("dCode"), dFamily: $("dFamily"), dMemory: $("dMemory"), dNote: $("dNote"), structureBox: $("structureBox"),
+      dEnglish: $("dEnglish"), dChinese: $("dChinese"), dCode: $("dCode"), dFamily: $("dFamily"), dMemory: $("dMemory"), dNote: $("dNote"), dMemoryDetail: $("dMemoryDetail"), dNoteDetail: $("dNoteDetail"), structureBox: $("structureBox"),
       promptSmall: $("promptSmall"), promptText: $("promptText"), answerArea: $("answerArea"), progressBar: $("progressBar"), doneStat: $("doneStat"), accStat: $("accStat"), streakStat: $("streakStat"), toast: $("toast"), wrongList: $("wrongList"),
       questionLimit: $("questionLimit"), autoNext: $("autoNext"), showStructure: $("showStructure"), themeSelect: $("themeSelect"), layoutMode: $("layoutMode"), focusBank: $("focusBank"),
       leftHome: $("leftHome"), rightHome: $("rightHome"), leftDrawer: $("leftDrawer"), rightDrawer: $("rightDrawer"),
@@ -1176,7 +1269,7 @@
         const byFamily = family === "all" || item.family === family || item.primaryClass === family || (family === "含硫" && (item.features.includes("含硫") || item.group === "sulfur"));
         return byFamily && (!query || hay.includes(query));
       });
-      els.bankCount.textContent = `${list.length} / 20`;
+      if (els.bankCount) els.bankCount.textContent = `${list.length} / 20`;
       els.bankList.innerHTML = list.map(item => `
         <button class="bank-card" data-one="${item.one}">
           <span class="letter">${item.one}</span>
@@ -1245,6 +1338,8 @@
       dEssential.className = `essential-pill ${item.essential ? "essential" : "nonessential"}`;
       els.dMemory.textContent = item.memory;
       els.dNote.textContent = item.note;
+      els.dMemoryDetail.textContent = item.memory;
+      els.dNoteDetail.textContent = item.note;
       els.structureBox.innerHTML = els.showStructure.value === "on" ? structureImage(item) : "<strong>结构式已隐藏</strong>";
       renderMeta(item, question);
       syncFlashHeight();
@@ -1274,7 +1369,7 @@
 
     function makeOptions(question, item) {
       if (question.actual === "classification") {
-        const families = ["非极性疏水", "极性不带电", "酸性（通常带负电）", "碱性（通常带正电）"];
+        const families = ["非极性疏水", "极性不带电", "酸性", "碱性"];
         return shuffle(families).map(value => ({ value, sub: "作答后显示结构标签与解释", source: aminoAcids.find(x => x.polarityClass === value) || item }));
       }
       const values = new Set([question.correct]);
@@ -1367,11 +1462,12 @@
       setCurrent(state.current, question, true);
       els.flashCard.classList.add("flipped");
       updateStats();
+      const roundEnded = checkRoundLimit();
       renderWrongList();
       saveProgress();
       showScore(ok ? "+1" : "错题 +1");
       showToast(ok ? `正确：${question.answerText}` : `不对：${question.answerText}`, ok ? "ok" : "bad");
-      if (els.autoNext.value === "on" && ok && state.mode !== "spelling") setTimeout(nextQuestion, 900);
+      if (!roundEnded && els.autoNext.value === "on" && ok && state.mode !== "spelling") setTimeout(nextQuestion, 900);
     }
 
     function handleMatch(card) {
@@ -1388,7 +1484,7 @@
         first.classList.remove("selected"); first.classList.add("solved"); card.classList.add("solved");
         state.matchSolved += 1;
         if (state.matchSolved >= 6) {
-          state.answered = true; state.done += 1; state.correct += 1; state.streak += 1; updateStats(); saveProgress(); showToast("配对完成", "ok"); setTimeout(nextQuestion, 900);
+          state.answered = true; state.done += 1; state.correct += 1; state.streak += 1; updateStats(); const roundEnded = checkRoundLimit(); saveProgress(); showToast("配对完成", "ok"); if (!roundEnded) setTimeout(nextQuestion, 900);
         }
       } else {
         first.classList.remove("selected"); card.classList.add("wrong"); setTimeout(() => card.classList.remove("wrong"), 360); state.streak = 0;
@@ -1419,6 +1515,7 @@
       state.wrongLog = state.wrongLog.slice(0, 80);
     }
     function renderWrongList() {
+      if (!els.wrongList) return;
       if (!state.wrong.length) {
         els.wrongList.innerHTML = `<div class="wrong-item"><span>暂无错题</span><small>Wrong book</small></div>`;
         return;
@@ -1433,6 +1530,87 @@
       });
     }
     function accuracy() { return state.done ? Math.round((state.correct / state.done) * 100) : 0; }
+    function recordRound() {
+      const record = {
+        ts: Date.now(),
+        done: state.done,
+        correct: state.correct,
+        accuracy: accuracy(),
+        streak: state.streak,
+        mode: modeLabel(state.mode)
+      };
+      state.history.unshift(record);
+      state.history = state.history.slice(0, 80);
+      state.roundCompleteAt = state.done;
+      saveProgress();
+      return record;
+    }
+    function checkRoundLimit() {
+      if (state.limit === 999 || state.done < state.limit || state.roundCompleteAt === state.done) return false;
+      const record = recordRound();
+      showHistory(false, record);
+      return true;
+    }
+    function formatDate(ts) {
+      return new Date(ts).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+    function historyHTML(latest = null) {
+      const rows = state.history.length
+        ? state.history.slice(0, 20).map(record => `<div class="history-item">${formatDate(record.ts)} · ${escapeHTML(record.mode)}<small>${record.done} 题 · 正确 ${record.correct} · 准确率 ${record.accuracy}% · 连击 ${record.streak}</small></div>`).join("")
+        : `<div class="history-item">暂无历史记录<small>完成一轮题量后会自动保存。</small></div>`;
+      const headline = latest ? `<p>本轮完成：${latest.done} 题，正确 ${latest.correct}，准确率 ${latest.accuracy}%。</p>` : "";
+      return `${headline}<div class="history-list">${rows}</div>`;
+    }
+    function showHistory(manual = true, latest = null) {
+      showInfoModal({
+        eyebrow: manual ? "History" : "Round Complete",
+        title: manual ? "历史战绩" : "本轮结果",
+        body: historyHTML(latest),
+        actionLabel: manual ? "关闭" : "继续练习"
+      });
+    }
+    function wrongBookHTML() {
+      const rows = state.wrong.length
+        ? state.wrong.map(item => {
+          const last = state.wrongLog.find(log => log.one === item.one);
+          const reason = last ? `${modeLabel(last.mode)} · 你选：${escapeHTML(last.chosen)}` : `${item.three}/${item.one} · ${item.family}`;
+          return `<div class="wrong-item"><span>${escapeHTML(item.en)} · ${escapeHTML(item.cn)}<br><small>${reason}</small></span><button class="btn small" data-wrong-remove="${item.one}">移除</button></div>`;
+        }).join("")
+        : `<div class="wrong-item"><span>暂无错题</span><small>答错或手动加入后会出现在这里。</small></div>`;
+      return `
+        <div class="help-actions">
+          <button class="btn blue" id="wrongModeModalBtn">错题专练</button>
+          <button class="btn yellow" id="clearWrongModalBtn">清空错题</button>
+        </div>
+        <div class="wrong-list">${rows}</div>`;
+    }
+    function enterWrongMode() {
+      if (!state.wrong.length) { showToast("错题本为空，先练一轮", "bad"); return false; }
+      state.wrongOnly = true;
+      state.mode = "mixed";
+      invalidateQuestionQueue();
+      renderModeButtons();
+      closePhoneDrawer();
+      nextQuestion();
+      showToast("已进入错题专练", "ok");
+      return true;
+    }
+    function showWrongBook() {
+      showInfoModal({ eyebrow: "Wrong Items", title: "错题库", body: wrongBookHTML(), actionLabel: "关闭" });
+      $("wrongModeModalBtn").addEventListener("click", () => { if (enterWrongMode()) closeInfoModal(); });
+      $("clearWrongModalBtn").addEventListener("click", () => {
+        state.wrong = []; state.wrongLog = []; state.wrongOnly = false;
+        invalidateQuestionQueue(); saveProgress(); showWrongBook(); showToast("错题本已清空", "ok");
+      });
+      els.infoModalBody.querySelectorAll("[data-wrong-remove]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.wrong = state.wrong.filter(item => item.one !== btn.dataset.wrongRemove);
+          state.wrongLog = state.wrongLog.filter(log => log.one !== btn.dataset.wrongRemove);
+          saveProgress();
+          showWrongBook();
+        });
+      });
+    }
     function updateStats() {
       els.doneStat.textContent = state.done;
       els.accStat.textContent = `${accuracy()}%`;
@@ -1453,8 +1631,17 @@
       $("practicePanel").appendChild(badge);
       setTimeout(() => badge.remove(), 760);
     }
+    function setCardTab(tab) {
+      document.querySelectorAll("[data-card-tab]").forEach(btn => btn.classList.toggle("active", btn.dataset.cardTab === tab));
+      document.querySelectorAll("[data-card-pane]").forEach(pane => pane.classList.toggle("active", pane.dataset.cardPane === tab));
+    }
     function syncFlashHeight() {
       requestAnimationFrame(() => {
+        if (document.body.dataset.layout === "desktop") {
+          els.flashCard.style.height = "";
+          els.flashCard.style.minHeight = "";
+          return;
+        }
         const active = els.flashCard.classList.contains("flipped") ? els.backFace : els.frontFace;
         const base = document.body.dataset.layout === "phone" ? 318 : 340;
         const cap = document.body.dataset.layout === "phone" ? 430 : 520;
@@ -1511,8 +1698,8 @@
         target: () => $("practicePanel")
       },
       {
-        title: "需要查阅时打开学习资料",
-        text: "这里包含完整卡片、20 种氨基酸词库和错题专练。手机端入口位于底部。",
+        title: "需要查阅时打开卡片",
+        text: "右侧只保留完整卡片；词库检索在顶部搜索框，错题库在历史战绩旁边。",
         target: () => document.body.dataset.layout === "phone"
           ? document.querySelector('.phone-dock [data-phone-open="right"]')
           : $("rightDrawerToggle")
@@ -1640,6 +1827,8 @@
         version: 2,
         done: state.done, correct: state.correct, streak: state.streak,
         wrong: state.wrong.map(item => item.one), wrongLog: state.wrongLog,
+        history: state.history,
+        roundCompleteAt: state.roundCompleteAt,
         layoutChosen: state.layoutChosen,
         onboardingCompleted: state.onboardingCompleted,
         lastSeenVersion: state.lastSeenVersion,
@@ -1662,6 +1851,8 @@
         state.done = data.done || 0; state.correct = data.correct || 0; state.streak = data.streak || 0;
         state.wrong = (data.wrong || []).map(one => aminoAcids.find(item => item.one === one)).filter(Boolean);
         state.wrongLog = data.wrongLog || [];
+        state.history = Array.isArray(data.history) ? data.history : [];
+        state.roundCompleteAt = Number(data.roundCompleteAt) || 0;
         state.layoutChosen = Boolean(data.layoutChosen);
         state.onboardingCompleted = data.onboardingCompleted !== false;
         state.lastSeenVersion = data.lastSeenVersion || "";
@@ -1685,7 +1876,7 @@
         }
       } catch (error) { console.warn(error); }
     }
-    function resetRound() { state.done = 0; state.correct = 0; state.streak = 0; state.answered = false; invalidateQuestionQueue(); updateStats(); saveProgress(); nextQuestion(); showToast("本轮已重置", "ok"); }
+    function resetRound() { state.done = 0; state.correct = 0; state.streak = 0; state.roundCompleteAt = 0; state.answered = false; invalidateQuestionQueue(); updateStats(); saveProgress(); nextQuestion(); showToast("本轮已重置", "ok"); }
     function speakCurrent() {
       if (!("speechSynthesis" in window)) { showToast("当前浏览器不支持语音朗读", "bad"); return; }
       window.speechSynthesis.cancel();
@@ -1711,12 +1902,16 @@
       $("leftDrawerToggle").addEventListener("click", () => { document.body.classList.toggle("drawer-left-closed"); });
       $("rightDrawerToggle").addEventListener("click", () => { document.body.classList.toggle("drawer-right-closed"); });
       $("nextBtn").addEventListener("click", nextQuestion);
-      $("flipBtn").addEventListener("click", () => {
+      $("revealBtn").addEventListener("click", () => {
+        if (!els.flashCard.classList.contains("flipped")) setCurrent(state.current, state.currentQuestion, true);
         els.flashCard.classList.toggle("flipped");
         syncFlashHeight();
-        if (document.body.dataset.layout === "phone") openPhoneDrawer("right");
       });
-      $("revealBtn").addEventListener("click", () => { setCurrent(state.current, state.currentQuestion, true); els.flashCard.classList.add("flipped"); syncFlashHeight(); });
+      document.querySelectorAll("[data-card-tab]").forEach(btn => btn.addEventListener("click", () => setCardTab(btn.dataset.cardTab)));
+      $("historyBtn").addEventListener("click", () => showHistory(true));
+      $("historySettingsBtn").addEventListener("click", () => showHistory(true));
+      $("wrongBookBtn").addEventListener("click", showWrongBook);
+      $("wrongSettingsBtn").addEventListener("click", showWrongBook);
       $("markBtn").addEventListener("click", () => { addWrong(state.current, { mode: state.currentQuestion?.actual || state.mode, prompt: "手动加入", chosen: "手动", correct: state.current.en }); renderWrongList(); saveProgress(); showToast(`${state.current.en} 已加入错题`, "ok"); });
       $("speakBtn").addEventListener("click", speakCurrent);
       $("shuffleMode").addEventListener("click", () => { state.mode = sample(modes).id; invalidateQuestionQueue(); renderModeButtons(); nextQuestion(); });
@@ -1728,11 +1923,6 @@
         setCurrent(state.current, state.currentQuestion, state.answered);
         updateStats();
         showToast("设置已保存", "ok");
-      });
-      $("clearWrongBtn").addEventListener("click", () => { state.wrong = []; state.wrongLog = []; state.wrongOnly = false; invalidateQuestionQueue(); renderWrongList(); saveProgress(); showToast("错题本已清空", "ok"); });
-      $("wrongModeBtn").addEventListener("click", () => {
-        if (!state.wrong.length) { showToast("错题本为空，先练一轮", "bad"); return; }
-        state.wrongOnly = true; state.mode = "mixed"; invalidateQuestionQueue(); renderModeButtons(); closePhoneDrawer(); nextQuestion(); showToast("已进入错题专练", "ok");
       });
       els.search.addEventListener("input", renderBank);
       els.familyFilter.addEventListener("change", () => { invalidateQuestionQueue(); renderBank(); nextQuestion(); saveProgress(); });
