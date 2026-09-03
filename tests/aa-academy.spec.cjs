@@ -40,8 +40,20 @@ async function openApp(page, storage = null, layout = "desktop") {
     assert.match(await page.locator("#rightDrawerToggle").innerText(), /卡片/);
     assert.equal(await page.locator("#replayGuideBtn").count(), 1);
     assert.equal(await page.locator("#releaseNotesBtn").count(), 1);
+    assert.equal(await page.locator("#historySettingsBtn").count(), 0);
+    assert.equal(await page.locator("#wrongSettingsBtn").count(), 0);
+    assert.match(await page.locator(".contact-panel").innerText(), /cz-sol/);
+    assert.match(await page.locator(".contact-panel").innerText(), /caiwu557@gmail\.com/);
     assert.equal(await page.locator("#historyBtn").innerText(), "历史战绩");
     assert.equal(await page.locator("#wrongBookBtn").innerText(), "错题库");
+
+    await page.locator("#replayGuideBtn").click();
+    assert.match(await page.locator("#tourProgress").innerText(), /1 \/ 7/);
+    for (let step = 1; step <= 7; step += 1) {
+      assert.equal(await page.locator(".tour-target").count(), 1, `tour step ${step} must highlight one component`);
+      if (step < 7) await page.locator("#tourNext").click();
+    }
+    await page.locator("#tourNext").click();
     assert.equal(await page.locator("#searchInput").count(), 1);
     assert.equal(await page.locator("#bankList .bank-card").count(), 20);
 
@@ -105,6 +117,16 @@ async function openApp(page, storage = null, layout = "desktop") {
     assert.equal(await phonePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
     assert.equal(await phonePage.locator('.phone-dock [data-phone-open="left"]').innerText(), "设置 / 帮助");
     assert.equal(await phonePage.locator('.phone-dock [data-phone-open="right"]').innerText(), "卡片");
+    await phonePage.locator('.phone-dock [data-phone-open="left"]').click();
+    await phonePage.locator("#replayGuideBtn").click();
+    for (let step = 1; step <= 7; step += 1) {
+      assert.equal(await phonePage.locator(".tour-target").count(), 1, `phone tour step ${step} must highlight one component`);
+      if (step <= 3) {
+        assert.equal(await phonePage.locator("body").evaluate(body => body.classList.contains("phone-left-open")), true);
+      }
+      if (step < 7) await phonePage.locator("#tourNext").click();
+    }
+    await phonePage.locator("#tourNext").click();
     await phonePage.locator('.phone-dock [data-phone-open="right"]').click();
     await phonePage.waitForTimeout(400);
     assert.equal(await phonePage.locator("body").evaluate(body => body.classList.contains("phone-right-open")), true);

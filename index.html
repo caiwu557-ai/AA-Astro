@@ -302,6 +302,11 @@
     .history-item small { display: block; margin-top: 4px; color: var(--muted); font-weight: 820; }
     .help-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .help-actions .btn { min-height: 52px; }
+    .contact-list { display: grid; gap: 8px; }
+    .contact-item { border: 4px solid var(--ink); background: var(--white); padding: 9px 10px; font-weight: 950; overflow-wrap: anywhere; }
+    .contact-item span { display: block; margin-bottom: 2px; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .empty-state { border: 4px solid var(--ink); background: var(--white); padding: 16px; font-weight: 950; }
+    .empty-state small { display: block; margin-top: 6px; color: var(--muted); font-weight: 820; }
     .info-modal { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; padding: 18px; background: rgba(16,16,16,.62); }
     .info-modal.hidden { display: none; }
     .info-card { width: min(620px, 100%); max-height: min(82vh, 760px); overflow: auto; border: var(--line) solid var(--ink); background: var(--panel); box-shadow: 16px 16px 0 var(--shadow); padding: 22px; }
@@ -310,10 +315,10 @@
     .info-card-body ul { padding-left: 22px; }
     .info-card-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
     .release-version { display: inline-flex; border: 3px solid var(--ink); background: var(--yellow); padding: 4px 8px; font-weight: 950; }
-    .tour-layer { position: fixed; inset: 0; z-index: 125; pointer-events: none; }
+    .tour-layer { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
     .tour-layer.hidden { display: none; }
     .tour-target { position: relative !important; z-index: 126 !important; box-shadow: 0 0 0 6px var(--yellow), 0 0 0 9999px rgba(16,16,16,.62) !important; }
-    .tour-popover { position: fixed; z-index: 127; width: min(340px, calc(100vw - 28px)); border: var(--line) solid var(--ink); background: var(--white); box-shadow: 12px 12px 0 var(--shadow); padding: 16px; pointer-events: auto; }
+    .tour-popover { position: fixed; z-index: 201; width: min(340px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow: auto; border: var(--line) solid var(--ink); background: var(--white); box-shadow: 12px 12px 0 var(--shadow); padding: 16px; pointer-events: auto; }
     .tour-popover h3 { margin: 4px 0 8px; font-size: 24px; letter-spacing: 0; }
     .tour-popover p { margin: 0 0 14px; color: var(--muted); line-height: 1.55; font-weight: 760; }
     .tour-actions { display: flex; justify-content: space-between; gap: 8px; }
@@ -346,6 +351,9 @@
     body[data-layout="desktop"] .left-drawer .practice-note { display: none; }
     body[data-layout="desktop"] .left-drawer .help-actions { grid-template-columns: 1fr 1fr; gap: 4px; }
     body[data-layout="desktop"] .left-drawer .help-actions .btn { min-height: 30px; padding: 4px 8px; font-size: 12px; }
+    body[data-layout="desktop"] .left-drawer .contact-list { grid-template-columns: 72px minmax(0, 1fr); gap: 4px; }
+    body[data-layout="desktop"] .left-drawer .contact-item { min-width: 0; padding: 5px 7px; font-size: 11px; }
+    body[data-layout="desktop"] .left-drawer .contact-item span { font-size: 9px; }
     body[data-layout="desktop"] .right-drawer { background: var(--panel); }
     body[data-layout="desktop"] .right-drawer .panel-stack {
       display: flex; flex-direction: column; overflow: hidden;
@@ -579,6 +587,19 @@
           <button class="btn small" data-phone-close>返回</button>
         </div>
         <div class="panel-stack" id="leftHome">
+          <section class="panel contact-panel" aria-label="联系方式">
+            <div class="panel-title"><span>Contact</span></div>
+            <div class="contact-list">
+              <div class="contact-item"><span>WeChat</span>cz-sol</div>
+              <div class="contact-item"><span>Email</span>caiwu557@gmail.com</div>
+            </div>
+          </section>
+          <section class="panel practice-note-panel" aria-label="帮助入口">
+            <div class="help-actions">
+              <button class="btn yellow" id="replayGuideBtn">首次使用指导</button>
+              <button class="btn blue" id="releaseNotesBtn">更新日志</button>
+            </div>
+          </section>
           <section class="panel mode-panel" id="modePanel">
             <div class="panel-title"><span>Mode Select</span><button class="btn small yellow" id="shuffleMode">随机</button></div>
             <div class="mode-grid" id="modeGrid"></div>
@@ -592,16 +613,6 @@
               <div class="setting"><label for="themeSelect">主题</label><select id="themeSelect"><option value="light" selected>浅色蒙德里安</option><option value="dark">深色蒙德里安</option></select></div>
               <div class="setting"><label for="layoutMode">显示模式</label><select id="layoutMode"><option value="desktop" selected>电脑模式</option><option value="phone">手机模式</option></select></div>
               <div class="setting"><label for="focusBank">答题遮挡</label><select id="focusBank"><option value="on" selected>答题时弱化词库</option><option value="off">不弱化</option></select></div>
-            </div>
-          </section>
-          <section class="panel practice-note-panel">
-            <div class="panel-title"><span>Practice Notes</span></div>
-            <p class="practice-note">先看题目，再做判断；提交后再查看解释、结构式和易混点。主训练区只保留高频答题操作，查阅和调整放在左右侧栏。</p>
-            <div class="help-actions">
-              <button class="btn yellow" id="replayGuideBtn">首次使用指导</button>
-              <button class="btn blue" id="releaseNotesBtn">更新日志</button>
-              <button class="btn" id="historySettingsBtn">历史战绩</button>
-              <button class="btn" id="wrongSettingsBtn">错题库</button>
             </div>
           </section>
         </div>
@@ -725,8 +736,18 @@
   </div>
 
   <script>
-    const APP_VERSION = "1.2.0";
+    const APP_VERSION = "1.2.1";
     const RELEASE_NOTES = [
+      {
+        version: "1.2.1",
+        date: "2026-09-04",
+        items: [
+          "联系方式移至设置侧栏顶部，便于随时反馈问题",
+          "首次使用指导扩充为七步，覆盖模式、设置、搜索、答题、战绩、错题与卡片",
+          "设置区移除重复的历史战绩和错题库入口",
+          "优化历史战绩与错题库的空状态显示"
+        ]
+      },
       {
         version: "1.2.0",
         date: "2026-07-11",
@@ -1557,7 +1578,7 @@
     function historyHTML(latest = null) {
       const rows = state.history.length
         ? state.history.slice(0, 20).map(record => `<div class="history-item">${formatDate(record.ts)} · ${escapeHTML(record.mode)}<small>${record.done} 题 · 正确 ${record.correct} · 准确率 ${record.accuracy}% · 连击 ${record.streak}</small></div>`).join("")
-        : `<div class="history-item">暂无历史记录<small>完成一轮题量后会自动保存。</small></div>`;
+        : `<div class="empty-state">暂无历史记录<small>完成一轮题量后会自动保存。</small></div>`;
       const headline = latest ? `<p>本轮完成：${latest.done} 题，正确 ${latest.correct}，准确率 ${latest.accuracy}%。</p>` : "";
       return `${headline}<div class="history-list">${rows}</div>`;
     }
@@ -1576,7 +1597,7 @@
           const reason = last ? `${modeLabel(last.mode)} · 你选：${escapeHTML(last.chosen)}` : `${item.three}/${item.one} · ${item.family}`;
           return `<div class="wrong-item"><span>${escapeHTML(item.en)} · ${escapeHTML(item.cn)}<br><small>${reason}</small></span><button class="btn small" data-wrong-remove="${item.one}">移除</button></div>`;
         }).join("")
-        : `<div class="wrong-item"><span>暂无错题</span><small>答错或手动加入后会出现在这里。</small></div>`;
+        : `<div class="empty-state">暂无错题<small>答错或手动加入后会出现在这里。</small></div>`;
       return `
         <div class="help-actions">
           <button class="btn blue" id="wrongModeModalBtn">错题专练</button>
@@ -1688,18 +1709,38 @@
     let infoCloseAction = null;
     const tourSteps = [
       {
+        title: "需要反馈时联系我",
+        text: "左侧最上方保留微信和邮箱。练习内容、结构式或页面问题都可以通过这里反馈。",
+        target: () => document.querySelector(".contact-panel")
+      },
+      {
         title: "先选择训练模式",
         text: "左侧可以选择名称、缩写、分类、拼写或配对训练。第一次建议从“混合随机”开始。",
         target: () => els.modeGrid
       },
       {
-        title: "完成题目，再看解释",
-        text: "中间是主训练区。作答后才会显示完整卡片；也可以用“下一题”主动切换。",
+        title: "调整训练设置",
+        text: "这里可以设定题量、自动下一题、结构式显示、主题和电脑或手机模式。完成设定后点击保存。",
+        target: () => $("settingsPanel")
+      },
+      {
+        title: "用搜索框快速查词",
+        text: "电脑模式下，顶部可输入中文、英文、三字母或单字母缩写，旁边还能按分类筛选。",
+        target: () => document.body.dataset.layout === "phone" ? document.querySelector(".brand-line") : $("searchInput")
+      },
+      {
+        title: "查看战绩与错题",
+        text: "历史战绩会保存每轮结果；错题库可查看错题并进入专项练习。这两个入口固定在顶部。",
+        target: () => document.querySelector(".top-actions")
+      },
+      {
+        title: "在中间完成作答",
+        text: "题目、选项、进度和下一题都集中在主区域。先作答，再查看完整卡片。",
         target: () => $("practicePanel")
       },
       {
-        title: "需要查阅时打开卡片",
-        text: "右侧只保留完整卡片；词库检索在顶部搜索框，错题库在历史战绩旁边。",
+        title: "完成题目，再翻卡片",
+        text: "中间完成作答，右侧卡片用于查看基础信息、结构式和记忆提示。手机端通过底部卡片入口打开。",
         target: () => document.body.dataset.layout === "phone"
           ? document.querySelector('.phone-dock [data-phone-open="right"]')
           : $("rightDrawerToggle")
@@ -1748,7 +1789,7 @@
       showInfoModal({
         eyebrow: `Welcome · v${APP_VERSION}`,
         title: "欢迎来到 AA Academy",
-        body: `<p>这是一个用于主动回忆的氨基酸训练器。先完成三步指导，再开始第一轮练习。</p>${releaseNotesHTML()}`,
+        body: `<p>这是一个用于主动回忆的氨基酸训练器。先完成七步指导，再开始第一轮练习。</p>${releaseNotesHTML()}`,
         actionLabel: "开始 30 秒指导",
         onClose: () => {
           state.lastSeenVersion = APP_VERSION;
@@ -1769,11 +1810,11 @@
       const width = Math.min(340, window.innerWidth - margin * 2);
       popover.style.width = `${width}px`;
       const left = Math.min(window.innerWidth - width - margin, Math.max(margin, rect.left));
-      const estimatedHeight = 230;
+      const popoverHeight = Math.min(popover.offsetHeight || 230, window.innerHeight - margin * 2);
       const below = rect.bottom + margin;
-      const top = below + estimatedHeight <= window.innerHeight
+      const top = below + popoverHeight <= window.innerHeight
         ? below
-        : Math.max(margin, rect.top - estimatedHeight - margin);
+        : Math.max(margin, Math.min(window.innerHeight - popoverHeight - margin, rect.top - popoverHeight - margin));
       popover.style.left = `${left}px`;
       popover.style.top = `${top}px`;
     }
@@ -1784,7 +1825,7 @@
       if (!step) return finishTour();
 
       if (document.body.dataset.layout === "phone") {
-        if (state.tourStep === 0) openPhoneDrawer("left");
+        if (state.tourStep <= 2) openPhoneDrawer("left");
         else closePhoneDrawer();
       } else if (state.tourStep === 0) {
         document.body.classList.remove("drawer-left-closed");
@@ -1792,6 +1833,7 @@
 
       const target = step.target();
       if (!target) return finishTour();
+      target.scrollIntoView({ block: "center", inline: "nearest" });
       target.classList.add("tour-target");
       els.tourProgress.textContent = `${state.tourStep + 1} / ${tourSteps.length}`;
       els.tourTitle.textContent = step.title;
@@ -1909,9 +1951,7 @@
       });
       document.querySelectorAll("[data-card-tab]").forEach(btn => btn.addEventListener("click", () => setCardTab(btn.dataset.cardTab)));
       $("historyBtn").addEventListener("click", () => showHistory(true));
-      $("historySettingsBtn").addEventListener("click", () => showHistory(true));
       $("wrongBookBtn").addEventListener("click", showWrongBook);
-      $("wrongSettingsBtn").addEventListener("click", showWrongBook);
       $("markBtn").addEventListener("click", () => { addWrong(state.current, { mode: state.currentQuestion?.actual || state.mode, prompt: "手动加入", chosen: "手动", correct: state.current.en }); renderWrongList(); saveProgress(); showToast(`${state.current.en} 已加入错题`, "ok"); });
       $("speakBtn").addEventListener("click", speakCurrent);
       $("shuffleMode").addEventListener("click", () => { state.mode = sample(modes).id; invalidateQuestionQueue(); renderModeButtons(); nextQuestion(); });
